@@ -7,14 +7,14 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link id="font-link" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Sora', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['var(--font-ui)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            display: ['var(--font-display)', 'Georgia', 'serif'],
           },
         },
       },
@@ -25,10 +25,30 @@
       --ink: #172019;
       --mute: #5c6a60;
       --accent: #0f766e;
+      --accent-soft: #ccfbf1;
       --glass: rgba(255, 255, 255, 0.55);
-      --glass-strong: rgba(255, 255, 255, 0.72);
+      --glass-soft: rgba(255, 255, 255, 0.38);
       --line: rgba(23, 32, 25, 0.08);
       --shadow: 0 20px 60px rgba(23, 32, 25, 0.12);
+      --radius-panel: 32px;
+      --radius-chip: 999px;
+      --font-ui: Sora, ui-sans-serif, system-ui, sans-serif;
+      --font-display: Fraunces, Georgia, serif;
+      --title-size: clamp(2rem, 4vw, 3rem);
+      --shell-max: 1280px;
+      --gap: 2rem;
+      --pad: 1.75rem;
+      --bg-1: rgba(125, 211, 199, 0.55);
+      --bg-2: rgba(253, 186, 116, 0.45);
+      --bg-3: rgba(125, 211, 252, 0.4);
+      --bg-4: rgba(254, 202, 202, 0.35);
+      --bg-base: linear-gradient(160deg, #e8f6f2 0%, #f7efe6 45%, #eef4fb 100%);
+      --cover:
+        radial-gradient(circle at 20% 25%, #7dd3c7 0%, transparent 42%),
+        radial-gradient(circle at 75% 20%, #fdba74 0%, transparent 40%),
+        radial-gradient(circle at 55% 75%, #7dd3fc 0%, transparent 45%),
+        linear-gradient(140deg, #0f766e 0%, #fb923c 55%, #38bdf8 100%);
+      --link: #0f766e;
     }
 
     * { box-sizing: border-box; }
@@ -36,13 +56,35 @@
     body {
       min-height: 100vh;
       color: var(--ink);
+      font-family: var(--font-ui);
       background:
-        radial-gradient(900px 700px at 12% 18%, rgba(125, 211, 199, 0.55), transparent 55%),
-        radial-gradient(800px 600px at 78% 22%, rgba(253, 186, 116, 0.45), transparent 50%),
-        radial-gradient(700px 500px at 55% 85%, rgba(125, 211, 252, 0.4), transparent 55%),
-        radial-gradient(600px 400px at 90% 80%, rgba(254, 202, 202, 0.35), transparent 50%),
-        linear-gradient(160deg, #e8f6f2 0%, #f7efe6 45%, #eef4fb 100%);
+        radial-gradient(900px 700px at 12% 18%, var(--bg-1), transparent 55%),
+        radial-gradient(800px 600px at 78% 22%, var(--bg-2), transparent 50%),
+        radial-gradient(700px 500px at 55% 85%, var(--bg-3), transparent 55%),
+        radial-gradient(600px 400px at 90% 80%, var(--bg-4), transparent 50%),
+        var(--bg-base);
       background-attachment: fixed;
+      transition: color 0.45s ease;
+    }
+
+    body.is-rolling .shell,
+    body.is-rolling .dice-cta {
+      transition: transform 0.45s ease, opacity 0.35s ease, filter 0.35s ease;
+    }
+    body.is-rolling .shell {
+      opacity: 0.55;
+      filter: blur(2px) saturate(1.2);
+      transform: scale(0.985);
+    }
+
+    .shell {
+      max-width: var(--shell-max);
+      gap: 1rem;
+      padding: 0.75rem;
+      transition: max-width 0.45s ease, gap 0.45s ease, padding 0.45s ease;
+    }
+    @media (min-width: 768px) {
+      .shell { gap: 1.25rem; padding: 1.25rem; }
     }
 
     .glass {
@@ -51,14 +93,75 @@
       -webkit-backdrop-filter: blur(22px) saturate(1.2);
       border: 1px solid rgba(255, 255, 255, 0.55);
       box-shadow: var(--shadow);
+      border-radius: var(--radius-panel);
+      transition: background 0.45s ease, border-radius 0.45s ease, box-shadow 0.45s ease;
     }
 
     .glass-soft {
-      background: rgba(255, 255, 255, 0.38);
+      background: var(--glass-soft);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.45);
+      transition: background 0.45s ease, border-radius 0.45s ease;
     }
+
+    .rail {
+      width: 4rem;
+      border-radius: calc(var(--radius-panel) - 4px);
+      transition: order 0.45s ease, width 0.45s ease, border-radius 0.45s ease;
+    }
+
+    .workspace {
+      border-radius: var(--radius-panel);
+      padding: 1rem;
+      transition: border-radius 0.45s ease, padding 0.45s ease, order 0.45s ease;
+    }
+    @media (min-width: 768px) {
+      .workspace { padding: var(--pad); }
+    }
+
+    .compose-grid {
+      display: grid;
+      gap: var(--gap);
+      transition: gap 0.45s ease;
+    }
+    @media (min-width: 1024px) {
+      .compose-grid {
+        grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+      }
+      body[data-layout="swap"] .compose-grid {
+        grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.05fr);
+      }
+      body[data-layout="swap"] .form-col { order: 2; }
+      body[data-layout="swap"] .preview-col { order: 1; }
+      body[data-layout="wide-preview"] .compose-grid {
+        grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
+      }
+      body[data-layout="stack-preview"] .compose-grid {
+        grid-template-columns: 1fr;
+      }
+      body[data-layout="compact"] .compose-grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+        gap: 1.25rem;
+      }
+    }
+
+    body[data-rail="right"] .shell { flex-direction: row-reverse; }
+    body[data-density="airy"] {
+      --gap: 2.5rem;
+      --pad: 2.25rem;
+      --shell-max: 1180px;
+    }
+    body[data-density="compact"] {
+      --gap: 1.25rem;
+      --pad: 1.25rem;
+      --shell-max: 1360px;
+      --title-size: clamp(1.7rem, 3vw, 2.4rem);
+    }
+    body[data-radius="soft"] { --radius-panel: 36px; --radius-chip: 999px; }
+    body[data-radius="round"] { --radius-panel: 28px; --radius-chip: 999px; }
+    body[data-radius="sharp"] { --radius-panel: 14px; --radius-chip: 10px; }
+    body[data-radius="chunky"] { --radius-panel: 42px; --radius-chip: 18px; }
 
     .rail-btn {
       transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
@@ -70,31 +173,32 @@
       transform: translateY(-1px);
     }
 
-    .style-chip {
-      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    .style-chip,
+    .quick-chip {
+      border-radius: var(--radius-chip);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, border-radius 0.45s ease;
     }
-    .style-chip:hover { transform: translateY(-1px); }
+    .style-chip:hover,
+    .quick-chip:hover { transform: translateY(-1px); }
     .style-chip[aria-pressed="true"] {
-      background: rgba(23, 32, 25, 0.88);
+      background: var(--ink);
       color: #fff;
     }
 
     .field-row {
       transition: background-color 0.2s ease, transform 0.15s ease;
     }
-    .field-row:hover {
-      background: rgba(255, 255, 255, 0.55);
-    }
+    .field-row:hover { background: rgba(255, 255, 255, 0.55); }
 
     .cover {
-      background:
-        radial-gradient(circle at 20% 25%, #7dd3c7 0%, transparent 42%),
-        radial-gradient(circle at 75% 20%, #fdba74 0%, transparent 40%),
-        radial-gradient(circle at 55% 75%, #7dd3fc 0%, transparent 45%),
-        linear-gradient(140deg, #0f766e 0%, #fb923c 55%, #38bdf8 100%);
-      transition: background 0.55s ease, transform 0.35s ease;
+      background: var(--cover);
+      border-radius: calc(var(--radius-panel) - 2px);
+      transition: background 0.55s ease, transform 0.35s ease, border-radius 0.45s ease, aspect-ratio 0.45s ease;
     }
     .cover:hover { transform: scale(1.015); }
+    body[data-cover-shape="tall"] .cover { aspect-ratio: 4 / 5; }
+    body[data-cover-shape="wide"] .cover { aspect-ratio: 5 / 4; }
+    body[data-cover-shape="square"] .cover { aspect-ratio: 1 / 1; }
 
     .float-tool {
       transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
@@ -105,36 +209,46 @@
       box-shadow: 0 10px 24px rgba(23, 32, 25, 0.12);
     }
 
-    .save-btn {
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    .save-btn,
+    .create-btn {
+      border-radius: calc(var(--radius-chip) - 2px);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-radius 0.45s ease;
     }
-    .save-btn:hover {
+    .create-btn {
+      background: var(--accent);
+      color: #fff;
+    }
+    .create-btn:hover {
       transform: translateY(-1px);
-      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.3);
+      filter: brightness(1.05);
+      box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 35%, transparent);
     }
 
     #title {
-      transition: font-family 0.25s ease, letter-spacing 0.25s ease;
+      font-family: var(--font-display);
+      font-size: var(--title-size);
+      transition: font-family 0.25s ease, letter-spacing 0.25s ease, font-size 0.45s ease;
     }
-    #title::placeholder { color: rgba(23, 32, 25, 0.28); }
+    #title::placeholder { color: color-mix(in srgb, var(--ink) 28%, transparent); }
 
-    body[data-style="classic"] #title { font-family: Sora, sans-serif; font-weight: 700; letter-spacing: -0.03em; }
-    body[data-style="eclectic"] #title { font-family: Sora, sans-serif; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: clamp(1.6rem, 3vw, 2.4rem) !important; }
-    body[data-style="fancy"] #title { font-family: Fraunces, serif; font-weight: 700; letter-spacing: -0.02em; }
-    body[data-style="literary"] #title { font-family: Fraunces, serif; font-weight: 500; font-style: italic; }
-    body[data-style="digital"] #title { font-family: Sora, sans-serif; font-weight: 700; letter-spacing: -0.06em; }
+    body[data-style="classic"] #title { font-family: var(--font-ui); font-weight: 700; letter-spacing: -0.03em; font-style: normal; text-transform: none; }
+    body[data-style="eclectic"] #title { font-family: var(--font-ui); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: clamp(1.5rem, 3vw, 2.3rem); font-style: normal; }
+    body[data-style="fancy"] #title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; font-style: normal; text-transform: none; }
+    body[data-style="literary"] #title { font-family: var(--font-display); font-weight: 500; font-style: italic; letter-spacing: -0.01em; text-transform: none; }
+    body[data-style="digital"] #title { font-family: var(--font-ui); font-weight: 700; letter-spacing: -0.06em; font-style: normal; text-transform: none; }
 
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
+    .accent-link { color: var(--link); }
+    .accent-link:hover { filter: brightness(0.85); }
+    .badge-new {
+      background: var(--accent);
+      color: #fff;
+      border-radius: var(--radius-chip);
     }
-    @keyframes drift {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(12px, -10px, 0) scale(1.04); }
-    }
-    .rise { animation: rise 0.55s ease both; }
-    .delay-1 { animation-delay: 0.08s; }
-    .delay-2 { animation-delay: 0.16s; }
+
+    .toggle[aria-checked="true"] { background: var(--accent); }
+    .toggle[aria-checked="true"] .knob { transform: translateX(1.15rem); }
+    .knob { transition: transform 0.2s ease; }
+
     .orb {
       position: fixed;
       border-radius: 999px;
@@ -142,23 +256,134 @@
       pointer-events: none;
       z-index: 0;
       animation: drift 12s ease-in-out infinite;
+      transition: background 0.6s ease, opacity 0.6s ease;
     }
 
-    .toggle[aria-checked="true"] { background: var(--accent); }
-    .toggle[aria-checked="true"] .knob { transform: translateX(1.15rem); }
-    .knob { transition: transform 0.2s ease; }
+    @keyframes drift {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(12px, -10px, 0) scale(1.04); }
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes dice-spin {
+      0% { transform: rotate(0deg) scale(1); }
+      40% { transform: rotate(220deg) scale(1.12); }
+      70% { transform: rotate(300deg) scale(0.96); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+      100% { box-shadow: 0 0 0 18px transparent; }
+    }
+
+    .rise { animation: rise 0.55s ease both; }
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.16s; }
+
+    .dice-cta {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1.1rem 0.85rem 0.9rem;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.2s ease;
+    }
+    .dice-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+    }
+    .dice-cta:active { transform: translateY(0) scale(0.98); }
+    .dice-cta .dice-icon {
+      display: grid;
+      place-items: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      border-radius: 0.9rem;
+      background: color-mix(in srgb, #fff 14%, transparent);
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .dice-cta.is-rolling .dice-icon {
+      animation: dice-spin 0.55s ease;
+    }
+    .dice-cta.is-rolling {
+      animation: pulse-ring 0.55s ease;
+    }
+    .dice-cta .dice-copy {
+      text-align: left;
+    }
+    .dice-cta .dice-label {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      font-weight: 600;
+    }
+    .dice-cta .dice-title {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    #roll-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 6.5rem;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      background: rgba(23, 32, 25, 0.9);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      backdrop-filter: blur(10px);
+    }
+    #roll-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .dice-cta .dice-copy { display: none; }
+      .dice-cta { padding: 0.85rem; }
+      #roll-toast { bottom: 5.5rem; max-width: calc(100vw - 2rem); text-align: center; }
+    }
   </style>
 </head>
-<body data-style="classic" class="font-sans antialiased">
-  <div class="orb h-64 w-64 bg-teal-300/40 left-[8%] top-[20%]"></div>
-  <div class="orb h-72 w-72 bg-orange-200/50 right-[12%] top-[10%]" style="animation-delay: -4s;"></div>
-  <div class="orb h-56 w-56 bg-sky-300/40 left-[45%] bottom-[8%]" style="animation-delay: -7s;"></div>
+<body
+  data-style="classic"
+  data-layout="default"
+  data-rail="left"
+  data-density="cozy"
+  data-radius="round"
+  data-cover-shape="square"
+  class="antialiased"
+>
+  <div class="orb h-64 w-64 left-[8%] top-[20%]" style="background: var(--bg-1);"></div>
+  <div class="orb h-72 w-72 right-[12%] top-[10%]" style="background: var(--bg-2); animation-delay: -4s;"></div>
+  <div class="orb h-56 w-56 left-[45%] bottom-[8%]" style="background: var(--bg-3); animation-delay: -7s;"></div>
 
-  <div class="relative z-10 mx-auto flex min-h-screen max-w-[1280px] gap-4 px-3 py-3 md:gap-5 md:px-5 md:py-5">
+  <div class="shell relative z-10 mx-auto flex min-h-screen">
     <!-- Icon rail -->
-    <aside class="glass rise sticky top-3 flex h-[calc(100vh-1.5rem)] w-16 shrink-0 flex-col items-center justify-between rounded-[28px] py-4 md:h-[calc(100vh-2.5rem)] md:top-5">
+    <aside class="rail glass rise sticky top-3 flex h-[calc(100vh-1.5rem)] shrink-0 flex-col items-center justify-between py-4 md:h-[calc(100vh-2.5rem)] md:top-5">
       <div class="flex flex-col items-center gap-2">
-        <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--ink)] text-sm font-bold text-white">S</div>
+        <div class="brand-mark mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--ink)] text-sm font-bold text-white">S</div>
         <a href="#" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Home">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-9.5z"/></svg>
         </a>
@@ -177,44 +402,44 @@
         <a href="#" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Settings">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.3.7.9 1.2 1.6 1.2H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
         </a>
-        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-400 to-orange-300 text-xs font-bold text-white shadow-sm">MO</div>
+        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--bg-2)] to-[color:var(--accent)] text-xs font-bold text-white shadow-sm">MO</div>
       </div>
     </aside>
 
     <!-- Main workspace -->
-    <main class="glass rise delay-1 flex min-h-[calc(100vh-1.5rem)] flex-1 flex-col rounded-[32px] p-4 md:min-h-[calc(100vh-2.5rem)] md:p-7">
-      <div class="mb-6 flex items-center justify-between gap-3">
+    <main class="workspace glass rise delay-1 flex min-h-[calc(100vh-1.5rem)] flex-1 flex-col md:min-h-[calc(100vh-2.5rem)]">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--mute)]">Solstice</p>
-          <p class="text-sm text-[var(--mute)]">Compose a gathering</p>
+          <p id="brand-label" class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--mute)]">Solstice</p>
+          <p id="brand-sub" class="text-sm text-[var(--mute)]">Compose a gathering</p>
         </div>
-        <button id="public-btn" type="button" class="glass-soft inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium transition hover:bg-white/70">
+        <button id="public-btn" type="button" class="glass-soft inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium transition hover:bg-white/70" style="border-radius: var(--radius-chip);">
           <svg class="h-4 w-4 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
           <span id="public-label">Make it public</span>
           <span class="text-[var(--mute)]">›</span>
         </button>
       </div>
 
-      <div class="grid flex-1 gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(280px,0.95fr)]">
+      <div class="compose-grid flex-1">
         <!-- Form column -->
-        <section class="space-y-6">
+        <section class="form-col space-y-6">
           <div>
             <input
               id="title"
               type="text"
               placeholder="Untitled Event"
-              class="w-full border-0 bg-transparent text-4xl font-bold tracking-tight outline-none md:text-5xl"
+              class="w-full border-0 bg-transparent font-bold tracking-tight outline-none"
             />
             <div class="mt-4 flex flex-wrap gap-2" id="styles" role="group" aria-label="Event style">
-              <button type="button" data-style="classic" class="style-chip rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] glass-soft" aria-pressed="true">Classic</button>
-              <button type="button" data-style="eclectic" class="style-chip rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] glass-soft" aria-pressed="false">Eclectic</button>
-              <button type="button" data-style="fancy" class="style-chip rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] glass-soft font-display" aria-pressed="false">Fancy</button>
-              <button type="button" data-style="literary" class="style-chip rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] glass-soft font-display italic" aria-pressed="false">Literary</button>
-              <button type="button" data-style="digital" class="style-chip rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] glass-soft" aria-pressed="false">Digital</button>
+              <button type="button" data-style="classic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="true">Classic</button>
+              <button type="button" data-style="eclectic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Eclectic</button>
+              <button type="button" data-style="fancy" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Fancy</button>
+              <button type="button" data-style="literary" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] italic" aria-pressed="false">Literary</button>
+              <button type="button" data-style="digital" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Digital</button>
             </div>
           </div>
 
-          <div class="glass-soft rounded-3xl p-4">
+          <div class="glass-soft p-4" style="border-radius: calc(var(--radius-panel) - 8px);">
             <button type="button" class="field-row flex w-full items-center justify-between rounded-2xl px-2 py-2 text-left">
               <div>
                 <p class="text-lg font-semibold">Set a date…</p>
@@ -222,26 +447,39 @@
               </div>
               <svg class="h-5 w-5 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
             </button>
-            <a href="#" class="mt-2 inline-flex text-sm font-medium text-teal-700 hover:text-teal-900">
+            <a href="#" class="accent-link mt-2 inline-flex text-sm font-medium">
               Can’t decide when? Poll your guests →
             </a>
           </div>
 
           <div class="flex items-center gap-3">
-            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-orange-300 to-teal-400 text-sm font-bold text-white">MO</div>
+            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--bg-2)] to-[color:var(--accent)] text-sm font-bold text-white">MO</div>
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium">Hosted by <span class="text-[var(--mute)]">(optional) host nickname</span></p>
-              <button type="button" class="mt-1 text-sm font-medium text-teal-700 hover:text-teal-900">+ Add cohosts</button>
+              <label class="block text-sm font-medium">
+                Hosted by
+                <input
+                  id="host"
+                  type="text"
+                  placeholder="(optional) host nickname"
+                  class="mt-1 w-full border-0 bg-transparent text-sm text-[var(--mute)] outline-none placeholder:text-[var(--mute)]"
+                />
+              </label>
+              <button type="button" class="accent-link mt-1 text-sm font-medium">+ Add cohosts</button>
             </div>
           </div>
 
-          <div class="overflow-hidden rounded-3xl border border-white/50 bg-white/35">
-            <button type="button" class="field-row flex w-full items-center gap-3 px-4 py-3.5 text-left">
+          <div class="overflow-hidden border border-white/50 bg-white/35" style="border-radius: calc(var(--radius-panel) - 8px);">
+            <label class="field-row flex w-full cursor-text items-center gap-3 px-4 py-3.5 text-left">
               <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
               </span>
-              <span class="text-sm font-medium text-[var(--mute)]">Add a location or link</span>
-            </button>
+              <input
+                id="location"
+                type="text"
+                placeholder="Add a location or link"
+                class="w-full bg-transparent text-sm font-medium outline-none placeholder:text-[var(--mute)]"
+              />
+            </label>
             <button type="button" class="field-row flex w-full items-center justify-between gap-3 border-t border-white/40 px-4 py-3.5 text-left">
               <span class="flex items-center gap-3">
                 <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
@@ -258,20 +496,20 @@
                 </span>
                 <span class="text-sm font-medium text-[var(--mute)]">Cost per person</span>
               </span>
-              <span class="rounded-full bg-teal-600 px-2.5 py-1 text-[11px] font-semibold text-white">New · Sell tickets</span>
+              <span class="badge-new px-2.5 py-1 text-[11px] font-semibold">New · Sell tickets</span>
             </button>
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button type="button" class="glass-soft rounded-full px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Link</button>
-            <button type="button" class="glass-soft rounded-full px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Playlist</button>
-            <button type="button" class="glass-soft rounded-full px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Dress code</button>
-            <button type="button" class="glass-soft rounded-full px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Notes</button>
-            <button type="button" class="rounded-full px-3 py-1.5 text-sm font-medium text-teal-700 hover:text-teal-900">Show more</button>
+            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Link</button>
+            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Playlist</button>
+            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Dress code</button>
+            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Notes</button>
+            <button type="button" class="accent-link px-3 py-1.5 text-sm font-medium">Show more</button>
           </div>
 
-          <div class="glass-soft flex items-center justify-between rounded-3xl px-4 py-3">
-            <div class="flex items-center gap-3">
+          <div class="glass-soft flex items-center justify-between px-4 py-3" style="border-radius: calc(var(--radius-panel) - 8px);">
+            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
               <span class="text-sm font-medium">Require approval</span>
               <span class="text-xs text-[var(--mute)]">Guests wait for a yes</span>
             </div>
@@ -282,26 +520,25 @@
         </section>
 
         <!-- Preview column -->
-        <section class="rise delay-2 relative flex flex-col gap-4">
+        <section class="preview-col rise delay-2 relative flex flex-col gap-4">
           <div class="relative">
-            <div id="cover" class="cover aspect-square w-full overflow-hidden rounded-[30px] shadow-[0_25px_50px_rgba(15,118,110,0.22)] ring-1 ring-white/50">
+            <div id="cover" class="cover aspect-square w-full overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.18)] ring-1 ring-white/50">
               <div class="flex h-full flex-col items-center justify-center p-6 text-center text-white">
                 <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
                   <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-2h6l2 2h3v12H4V7z"/><circle cx="12" cy="13" r="3.5"/></svg>
                 </div>
                 <p id="cover-title" class="text-xl font-semibold drop-shadow-sm">Your event cover</p>
-                <p class="mt-1 text-sm text-white/85">Drop art, or shuffle a theme</p>
+                <p class="mt-1 text-sm text-white/85">Drop art, or roll the dice</p>
               </div>
             </div>
-            <button type="button" class="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-3.5 py-2 text-sm font-medium text-white shadow-lg transition hover:bg-black">
+            <button type="button" class="absolute bottom-4 right-4 inline-flex items-center gap-2 bg-[var(--ink)] px-3.5 py-2 text-sm font-medium text-white shadow-lg transition hover:brightness-110" style="border-radius: var(--radius-chip);">
               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4 11.5-11.5z"/></svg>
               Edit
             </button>
 
-            <!-- Floating design tools -->
             <div class="absolute -right-2 top-8 hidden flex-col gap-2 sm:flex lg:-right-3">
               <button id="theme-tool" type="button" class="float-tool glass flex h-11 w-11 items-center justify-center rounded-full" title="Theme" aria-label="Shuffle theme">
-                <span class="h-6 w-6 rounded-full bg-gradient-to-br from-teal-400 via-orange-300 to-sky-400 ring-2 ring-white"></span>
+                <span class="h-6 w-6 rounded-full ring-2 ring-white" style="background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--accent));"></span>
               </button>
               <button type="button" class="float-tool glass flex h-11 w-11 items-center justify-center rounded-full text-[var(--mute)]" title="Effect" aria-label="Effect">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/></svg>
@@ -312,19 +549,19 @@
             </div>
           </div>
 
-          <div class="glass-soft flex items-center justify-between rounded-2xl px-4 py-3">
+          <div class="glass-soft flex items-center justify-between px-4 py-3" style="border-radius: calc(var(--radius-panel) - 10px);">
             <div class="flex items-center gap-2 text-sm font-medium">
               <svg class="h-4 w-4 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.3.7.9 1.2 1.6 1.2H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
               RSVP style
             </div>
-            <button type="button" class="rounded-full bg-white/70 px-3 py-1.5 text-sm font-medium">👍 Emojis</button>
+            <button type="button" class="bg-white/70 px-3 py-1.5 text-sm font-medium" style="border-radius: var(--radius-chip);">👍 Emojis</button>
           </div>
 
           <div class="mt-auto flex flex-col gap-3 sm:flex-row">
-            <button type="button" class="glass-soft flex-1 rounded-2xl px-5 py-3.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-white/70">
+            <button type="button" class="save-btn glass-soft flex-1 px-5 py-3.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-white/70">
               Save draft
             </button>
-            <button id="create-btn" type="button" class="save-btn flex-1 rounded-2xl bg-teal-800 px-5 py-3.5 text-sm font-semibold text-white hover:bg-teal-900">
+            <button id="create-btn" type="button" class="create-btn flex-1 px-5 py-3.5 text-sm font-semibold">
               Create Event
             </button>
           </div>
@@ -333,48 +570,284 @@
     </main>
   </div>
 
+  <button id="dice-cta" class="dice-cta" type="button" aria-label="Roll a new look">
+    <span class="dice-icon" aria-hidden="true">🎲</span>
+    <span class="dice-copy">
+      <span class="dice-label">Surprise me</span>
+      <span class="dice-title">Roll new look</span>
+    </span>
+  </button>
+  <div id="roll-toast" role="status" aria-live="polite"></div>
+
   <script>
-    const themes = [
-      `radial-gradient(circle at 20% 25%, #7dd3c7 0%, transparent 42%),
-       radial-gradient(circle at 75% 20%, #fdba74 0%, transparent 40%),
-       radial-gradient(circle at 55% 75%, #7dd3fc 0%, transparent 45%),
-       linear-gradient(140deg, #0f766e 0%, #fb923c 55%, #38bdf8 100%)`,
-      `radial-gradient(circle at 30% 20%, #fde68a 0%, transparent 40%),
-       radial-gradient(circle at 70% 35%, #fb7185 0%, transparent 42%),
-       radial-gradient(circle at 40% 80%, #fdba74 0%, transparent 45%),
-       linear-gradient(145deg, #9a3412 0%, #ea580c 50%, #fbbf24 100%)`,
-      `radial-gradient(circle at 25% 30%, #99f6e4 0%, transparent 40%),
-       radial-gradient(circle at 80% 25%, #93c5fd 0%, transparent 42%),
-       radial-gradient(circle at 50% 75%, #5eead4 0%, transparent 45%),
-       linear-gradient(150deg, #115e59 0%, #0284c7 55%, #a5f3fc 100%)`,
-      `radial-gradient(circle at 20% 20%, #fecdd3 0%, transparent 40%),
-       radial-gradient(circle at 75% 30%, #fdba74 0%, transparent 42%),
-       radial-gradient(circle at 45% 80%, #fcd34d 0%, transparent 45%),
-       linear-gradient(135deg, #9f1239 0%, #fb7185 45%, #fdba74 100%)`,
+    const palettes = [
+      {
+        name: 'Harbor Mist',
+        ink: '#172019', mute: '#5c6a60', accent: '#0f766e', link: '#0f766e',
+        glass: 'rgba(255,255,255,0.55)', glassSoft: 'rgba(255,255,255,0.38)',
+        bg1: 'rgba(125,211,199,0.55)', bg2: 'rgba(253,186,116,0.45)', bg3: 'rgba(125,211,252,0.4)', bg4: 'rgba(254,202,202,0.35)',
+        bgBase: 'linear-gradient(160deg, #e8f6f2 0%, #f7efe6 45%, #eef4fb 100%)',
+        cover: 'radial-gradient(circle at 20% 25%, #7dd3c7 0%, transparent 42%), radial-gradient(circle at 75% 20%, #fdba74 0%, transparent 40%), radial-gradient(circle at 55% 75%, #7dd3fc 0%, transparent 45%), linear-gradient(140deg, #0f766e 0%, #fb923c 55%, #38bdf8 100%)',
+      },
+      {
+        name: 'Citrus Studio',
+        ink: '#1a1408', mute: '#6b5d3e', accent: '#c2410c', link: '#b45309',
+        glass: 'rgba(255,252,245,0.62)', glassSoft: 'rgba(255,248,235,0.45)',
+        bg1: 'rgba(253,224,71,0.5)', bg2: 'rgba(251,146,60,0.45)', bg3: 'rgba(253,186,116,0.4)', bg4: 'rgba(254,240,138,0.35)',
+        bgBase: 'linear-gradient(150deg, #fff7ed 0%, #fef3c7 50%, #ffedd5 100%)',
+        cover: 'radial-gradient(circle at 25% 20%, #fde68a 0%, transparent 40%), radial-gradient(circle at 75% 30%, #fb923c 0%, transparent 42%), linear-gradient(145deg, #9a3412 0%, #ea580c 50%, #fbbf24 100%)',
+      },
+      {
+        name: 'Ink & Sea',
+        ink: '#0b1220', mute: '#5b6b82', accent: '#0369a1', link: '#0284c7',
+        glass: 'rgba(241,245,249,0.58)', glassSoft: 'rgba(226,232,240,0.42)',
+        bg1: 'rgba(125,211,252,0.45)', bg2: 'rgba(147,197,253,0.4)', bg3: 'rgba(165,243,252,0.35)', bg4: 'rgba(186,230,253,0.35)',
+        bgBase: 'linear-gradient(160deg, #eff6ff 0%, #e0f2fe 45%, #f8fafc 100%)',
+        cover: 'radial-gradient(circle at 30% 25%, #7dd3fc 0%, transparent 42%), radial-gradient(circle at 70% 70%, #38bdf8 0%, transparent 45%), linear-gradient(150deg, #0c4a6e 0%, #0284c7 55%, #a5f3fc 100%)',
+      },
+      {
+        name: 'Noir Bloom',
+        ink: '#f5f1ea', mute: '#b7aea3', accent: '#e11d48', link: '#fb7185',
+        glass: 'rgba(28,25,23,0.62)', glassSoft: 'rgba(41,37,36,0.5)',
+        bg1: 'rgba(244,63,94,0.28)', bg2: 'rgba(251,113,133,0.22)', bg3: 'rgba(253,186,116,0.18)', bg4: 'rgba(120,113,108,0.25)',
+        bgBase: 'linear-gradient(160deg, #1c1917 0%, #292524 50%, #0c0a09 100%)',
+        cover: 'radial-gradient(circle at 25% 25%, #fb7185 0%, transparent 40%), radial-gradient(circle at 75% 40%, #fdba74 0%, transparent 42%), linear-gradient(140deg, #4c0519 0%, #e11d48 50%, #fdba74 100%)',
+      },
+      {
+        name: 'Matcha Paper',
+        ink: '#1f2a1c', mute: '#66725f', accent: '#3f6212', link: '#4d7c0f',
+        glass: 'rgba(247,250,240,0.6)', glassSoft: 'rgba(236,253,245,0.42)',
+        bg1: 'rgba(190,242,100,0.35)', bg2: 'rgba(163,230,53,0.28)', bg3: 'rgba(167,243,208,0.35)', bg4: 'rgba(254,249,195,0.35)',
+        bgBase: 'linear-gradient(155deg, #f7fee7 0%, #ecfccb 40%, #f0fdf4 100%)',
+        cover: 'radial-gradient(circle at 20% 30%, #bef264 0%, transparent 42%), radial-gradient(circle at 70% 25%, #86efac 0%, transparent 40%), linear-gradient(140deg, #365314 0%, #65a30d 50%, #bbf7d0 100%)',
+      },
+      {
+        name: 'Clay Archive',
+        ink: '#2a211c', mute: '#7a6a5f', accent: '#9a3412', link: '#c2410c',
+        glass: 'rgba(255,247,237,0.58)', glassSoft: 'rgba(255,237,213,0.42)',
+        bg1: 'rgba(253,186,116,0.4)', bg2: 'rgba(252,165,165,0.3)', bg3: 'rgba(254,215,170,0.35)', bg4: 'rgba(214,211,209,0.3)',
+        bgBase: 'linear-gradient(160deg, #fff7ed 0%, #ffedd5 45%, #fafaf9 100%)',
+        cover: 'radial-gradient(circle at 30% 20%, #fdba74 0%, transparent 40%), radial-gradient(circle at 70% 70%, #fca5a5 0%, transparent 42%), linear-gradient(145deg, #7c2d12 0%, #ea580c 55%, #fecaca 100%)',
+      },
+      {
+        name: 'Electric Lime',
+        ink: '#101828', mute: '#667085', accent: '#ca8a04', link: '#a16207',
+        glass: 'rgba(255,255,255,0.6)', glassSoft: 'rgba(255,255,255,0.4)',
+        bg1: 'rgba(250,204,21,0.4)', bg2: 'rgba(163,230,53,0.3)', bg3: 'rgba(56,189,248,0.25)', bg4: 'rgba(251,191,36,0.3)',
+        bgBase: 'linear-gradient(150deg, #fefce8 0%, #ecfccb 40%, #f0f9ff 100%)',
+        cover: 'radial-gradient(circle at 25% 25%, #facc15 0%, transparent 40%), radial-gradient(circle at 75% 35%, #a3e635 0%, transparent 42%), linear-gradient(140deg, #365314 0%, #ca8a04 50%, #38bdf8 100%)',
+      },
+      {
+        name: 'Midnight Orchid',
+        ink: '#f8fafc', mute: '#cbd5e1', accent: '#7c3aed', link: '#a78bfa',
+        glass: 'rgba(15,23,42,0.58)', glassSoft: 'rgba(30,41,59,0.48)',
+        bg1: 'rgba(167,139,250,0.28)', bg2: 'rgba(244,114,182,0.22)', bg3: 'rgba(56,189,248,0.18)', bg4: 'rgba(99,102,241,0.22)',
+        bgBase: 'linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #111827 100%)',
+        cover: 'radial-gradient(circle at 25% 25%, #a78bfa 0%, transparent 40%), radial-gradient(circle at 75% 40%, #f472b6 0%, transparent 42%), linear-gradient(140deg, #312e81 0%, #7c3aed 50%, #f472b6 100%)',
+      },
     ];
 
-    let themeIndex = 0;
+    const fontPairs = [
+      {
+        name: 'Sora + Fraunces',
+        ui: 'Sora',
+        display: 'Fraunces',
+        href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&display=swap',
+      },
+      {
+        name: 'DM Sans + Playfair',
+        ui: 'DM Sans',
+        display: 'Playfair Display',
+        href: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap',
+      },
+      {
+        name: 'Space Grotesk + Instrument Serif',
+        ui: 'Space Grotesk',
+        display: 'Instrument Serif',
+        href: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap',
+      },
+      {
+        name: 'Manrope + Libre Baskerville',
+        ui: 'Manrope',
+        display: 'Libre Baskerville',
+        href: 'https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap',
+      },
+      {
+        name: 'Outfit + Syne',
+        ui: 'Outfit',
+        display: 'Syne',
+        href: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap',
+      },
+      {
+        name: 'IBM Plex Sans + IBM Plex Serif',
+        ui: 'IBM Plex Sans',
+        display: 'IBM Plex Serif',
+        href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,400&display=swap',
+      },
+    ];
+
+    const layouts = ['default', 'swap', 'wide-preview', 'stack-preview', 'compact'];
+    const rails = ['left', 'right'];
+    const densities = ['cozy', 'airy', 'compact'];
+    const radii = ['soft', 'round', 'sharp', 'chunky'];
+    const coverShapes = ['square', 'tall', 'wide'];
+    const styles = ['classic', 'eclectic', 'fancy', 'literary', 'digital'];
+    const brandLines = [
+      ['Solstice', 'Compose a gathering'],
+      ['Solstice', 'Design the night'],
+      ['Solstice', 'Shape the invite'],
+      ['Aura Room', 'Build something worth showing up for'],
+      ['Field Notes', 'Plan it, then pass it around'],
+    ];
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const pickDifferent = (arr, current) => {
+      if (arr.length < 2) return arr[0];
+      let next = pick(arr);
+      let guard = 0;
+      while (next === current && guard < 8) {
+        next = pick(arr);
+        guard += 1;
+      }
+      return next;
+    };
+
+    const body = document.body;
+    const fontLink = document.getElementById('font-link');
     const cover = document.getElementById('cover');
     const title = document.getElementById('title');
+    const host = document.getElementById('host');
+    const locationInput = document.getElementById('location');
     const coverTitle = document.getElementById('cover-title');
-    const styles = document.getElementById('styles');
+    const stylesEl = document.getElementById('styles');
     const approval = document.getElementById('approval');
     const publicBtn = document.getElementById('public-btn');
     const publicLabel = document.getElementById('public-label');
     const createBtn = document.getElementById('create-btn');
-    let isPublic = false;
+    const diceCta = document.getElementById('dice-cta');
+    const toast = document.getElementById('roll-toast');
+    const brandLabel = document.getElementById('brand-label');
+    const brandSub = document.getElementById('brand-sub');
 
-    styles.addEventListener('click', (e) => {
+    let isPublic = false;
+    let currentPaletteName = palettes[0].name;
+    let currentFontName = fontPairs[0].name;
+    let currentLayout = 'default';
+    let rolling = false;
+
+    function applyPalette(palette) {
+      const root = document.documentElement.style;
+      root.setProperty('--ink', palette.ink);
+      root.setProperty('--mute', palette.mute);
+      root.setProperty('--accent', palette.accent);
+      root.setProperty('--link', palette.link);
+      root.setProperty('--glass', palette.glass);
+      root.setProperty('--glass-soft', palette.glassSoft);
+      root.setProperty('--bg-1', palette.bg1);
+      root.setProperty('--bg-2', palette.bg2);
+      root.setProperty('--bg-3', palette.bg3);
+      root.setProperty('--bg-4', palette.bg4);
+      root.setProperty('--bg-base', palette.bgBase);
+      root.setProperty('--cover', palette.cover);
+      root.setProperty('--shadow', palette.ink.startsWith('#f') || palette.ink.startsWith('#F')
+        ? '0 20px 60px rgba(0,0,0,0.45)'
+        : '0 20px 60px rgba(23,32,25,0.12)');
+      cover.style.background = palette.cover;
+      currentPaletteName = palette.name;
+    }
+
+    function applyFonts(pair) {
+      fontLink.href = pair.href;
+      document.documentElement.style.setProperty('--font-ui', `'${pair.ui}', ui-sans-serif, system-ui, sans-serif`);
+      document.documentElement.style.setProperty('--font-display', `'${pair.display}', Georgia, serif`);
+      currentFontName = pair.name;
+    }
+
+    function setStyle(styleName) {
+      body.dataset.style = styleName;
+      stylesEl.querySelectorAll('[data-style]').forEach((el) => {
+        el.setAttribute('aria-pressed', String(el.dataset.style === styleName));
+      });
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function rollLook() {
+      if (rolling) return;
+      rolling = true;
+      diceCta.classList.add('is-rolling');
+      body.classList.add('is-rolling');
+
+      const saved = {
+        title: title.value,
+        host: host.value,
+        location: locationInput.value,
+        approval: approval.getAttribute('aria-checked'),
+        isPublic,
+      };
+
+      window.setTimeout(() => {
+        let palette = pick(palettes);
+        if (palette.name === currentPaletteName) palette = pick(palettes);
+
+        let fonts = pick(fontPairs);
+        if (fonts.name === currentFontName) fonts = pick(fontPairs);
+
+        const layout = pickDifferent(layouts, currentLayout);
+        const rail = pick(rails);
+        const density = pick(densities);
+        const radius = pick(radii);
+        const coverShape = pick(coverShapes);
+        const style = pick(styles);
+        const brand = pick(brandLines);
+
+        applyPalette(palette);
+        applyFonts(fonts);
+        body.dataset.layout = layout;
+        body.dataset.rail = rail;
+        body.dataset.density = density;
+        body.dataset.radius = radius;
+        body.dataset.coverShape = coverShape;
+        setStyle(style);
+        brandLabel.textContent = brand[0];
+        brandSub.textContent = brand[1];
+        currentLayout = layout;
+
+        // Restore preserved data after visual reshuffle
+        title.value = saved.title;
+        host.value = saved.host;
+        locationInput.value = saved.location;
+        approval.setAttribute('aria-checked', saved.approval);
+        isPublic = saved.isPublic;
+        publicLabel.textContent = isPublic ? 'Public event' : 'Make it public';
+        coverTitle.textContent = saved.title.trim() || 'Your event cover';
+
+        body.classList.remove('is-rolling');
+        window.setTimeout(() => {
+          diceCta.classList.remove('is-rolling');
+          rolling = false;
+        }, 200);
+
+        showToast(`${palette.name} · ${fonts.ui}`);
+      }, 220);
+    }
+
+    stylesEl.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-style]');
       if (!btn) return;
-      styles.querySelectorAll('[data-style]').forEach((el) => el.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      document.body.dataset.style = btn.dataset.style;
+      setStyle(btn.dataset.style);
     });
 
     document.getElementById('theme-tool').addEventListener('click', () => {
-      themeIndex = (themeIndex + 1) % themes.length;
-      cover.style.background = themes[themeIndex];
+      let palette = pick(palettes);
+      if (palette.name === currentPaletteName) palette = pick(palettes);
+      applyPalette(palette);
+      showToast(palette.name);
     });
 
     approval.addEventListener('click', () => {
@@ -396,6 +869,8 @@
       createBtn.textContent = `Created “${name}”`;
       setTimeout(() => { createBtn.textContent = 'Create Event'; }, 1600);
     });
+
+    diceCta.addEventListener('click', rollLook);
   </script>
 </body>
 </html>
