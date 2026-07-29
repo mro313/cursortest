@@ -1,17 +1,21 @@
-# Solstice — event compose UI
+# Solstice — event compose + event page prototype
 
-A hybrid HTML prototype for creating personal events.
+A functional HTML prototype with two linked screens:
 
-Blends a clean create-event flow with a glassier compose workspace: icon rail, style chips, cover preview, and floating theme tools.
+1. **Create** — compose an event (all fields editable)
+2. **Event** — published detail page built from what you entered
 
-## Preview
+## How to use
 
-Open `index.html` in a browser, or serve the folder:
+1. Open `index.html` (or serve the folder)
+2. Fill in any fields on the create screen
+3. Click **Create Event** to open the event page with your details
+4. Use **← Edit event** (or the calendar icon in the rail) to go back
+
+Nav sits inside the main glass panel. The dice CTA still randomizes look on the create screen without wiping your data.
 
 ```bash
 python3 -m http.server 5173
 ```
 
-Then visit [http://localhost:5173](http://localhost:5173).
-
-Built with Tailwind CSS (CDN), Sora, and Fraunces.
+Built with Tailwind CSS (CDN).

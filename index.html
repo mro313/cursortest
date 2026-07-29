@@ -25,10 +25,8 @@
       --ink: #172019;
       --mute: #5c6a60;
       --accent: #0f766e;
-      --accent-soft: #ccfbf1;
       --glass: rgba(255, 255, 255, 0.55);
       --glass-soft: rgba(255, 255, 255, 0.38);
-      --line: rgba(23, 32, 25, 0.08);
       --shadow: 0 20px 60px rgba(23, 32, 25, 0.12);
       --radius-panel: 32px;
       --radius-chip: 999px;
@@ -37,7 +35,7 @@
       --title-size: clamp(2rem, 4vw, 3rem);
       --shell-max: 1280px;
       --gap: 2rem;
-      --pad: 1.75rem;
+      --pad: 1.5rem;
       --bg-1: rgba(125, 211, 199, 0.55);
       --bg-2: rgba(253, 186, 116, 0.45);
       --bg-3: rgba(125, 211, 252, 0.4);
@@ -67,27 +65,21 @@
       transition: color 0.45s ease;
     }
 
-    body.is-rolling .shell,
-    body.is-rolling .dice-cta {
-      transition: transform 0.45s ease, opacity 0.35s ease, filter 0.35s ease;
-    }
-    body.is-rolling .shell {
+    body.is-rolling .panel {
       opacity: 0.55;
       filter: blur(2px) saturate(1.2);
       transform: scale(0.985);
+      transition: transform 0.45s ease, opacity 0.35s ease, filter 0.35s ease;
     }
 
     .shell {
       max-width: var(--shell-max);
-      gap: 1rem;
       padding: 0.75rem;
-      transition: max-width 0.45s ease, gap 0.45s ease, padding 0.45s ease;
+      transition: max-width 0.45s ease;
     }
-    @media (min-width: 768px) {
-      .shell { gap: 1.25rem; padding: 1.25rem; }
-    }
+    @media (min-width: 768px) { .shell { padding: 1.25rem; } }
 
-    .glass {
+    .panel {
       background: var(--glass);
       backdrop-filter: blur(22px) saturate(1.2);
       -webkit-backdrop-filter: blur(22px) saturate(1.2);
@@ -102,28 +94,38 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.45);
-      transition: background 0.45s ease, border-radius 0.45s ease;
     }
 
-    .rail {
-      width: 4rem;
-      border-radius: calc(var(--radius-panel) - 4px);
-      transition: order 0.45s ease, width 0.45s ease, border-radius 0.45s ease;
+    .panel-inner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      min-height: calc(100vh - 1.5rem);
+    }
+    @media (min-width: 768px) {
+      .panel-inner { min-height: calc(100vh - 2.5rem); }
+    }
+
+    .nav-rail {
+      width: 4.25rem;
+      border-right: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 1rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .workspace {
-      border-radius: var(--radius-panel);
       padding: 1rem;
-      transition: border-radius 0.45s ease, padding 0.45s ease, order 0.45s ease;
+      min-width: 0;
     }
     @media (min-width: 768px) {
-      .workspace { padding: var(--pad); }
+      .workspace { padding: var(--pad) 1.75rem 1.75rem; }
     }
 
     .compose-grid {
       display: grid;
       gap: var(--gap);
-      transition: gap 0.45s ease;
     }
     @media (min-width: 1024px) {
       .compose-grid {
@@ -137,27 +139,15 @@
       body[data-layout="wide-preview"] .compose-grid {
         grid-template-columns: minmax(0, 0.9fr) minmax(320px, 1.1fr);
       }
-      body[data-layout="stack-preview"] .compose-grid {
-        grid-template-columns: 1fr;
-      }
+      body[data-layout="stack-preview"] .compose-grid { grid-template-columns: 1fr; }
       body[data-layout="compact"] .compose-grid {
         grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
         gap: 1.25rem;
       }
     }
 
-    body[data-rail="right"] .shell { flex-direction: row-reverse; }
-    body[data-density="airy"] {
-      --gap: 2.5rem;
-      --pad: 2.25rem;
-      --shell-max: 1180px;
-    }
-    body[data-density="compact"] {
-      --gap: 1.25rem;
-      --pad: 1.25rem;
-      --shell-max: 1360px;
-      --title-size: clamp(1.7rem, 3vw, 2.4rem);
-    }
+    body[data-density="airy"] { --gap: 2.5rem; --pad: 2rem; --shell-max: 1180px; }
+    body[data-density="compact"] { --gap: 1.25rem; --pad: 1.1rem; --shell-max: 1360px; --title-size: clamp(1.7rem, 3vw, 2.4rem); }
     body[data-radius="soft"] { --radius-panel: 36px; --radius-chip: 999px; }
     body[data-radius="round"] { --radius-panel: 28px; --radius-chip: 999px; }
     body[data-radius="sharp"] { --radius-panel: 14px; --radius-chip: 10px; }
@@ -173,50 +163,38 @@
       transform: translateY(-1px);
     }
 
-    .style-chip,
-    .quick-chip {
+    .style-chip, .quick-chip {
       border-radius: var(--radius-chip);
       transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, border-radius 0.45s ease;
     }
-    .style-chip:hover,
-    .quick-chip:hover { transform: translateY(-1px); }
+    .style-chip:hover, .quick-chip:hover { transform: translateY(-1px); }
     .style-chip[aria-pressed="true"] {
       background: var(--ink);
       color: #fff;
     }
 
     .field-row {
-      transition: background-color 0.2s ease, transform 0.15s ease;
+      transition: background-color 0.2s ease;
     }
-    .field-row:hover { background: rgba(255, 255, 255, 0.55); }
+    .field-row:focus-within,
+    .field-row:hover {
+      background: rgba(255, 255, 255, 0.55);
+    }
 
     .cover {
       background: var(--cover);
       border-radius: calc(var(--radius-panel) - 2px);
       transition: background 0.55s ease, transform 0.35s ease, border-radius 0.45s ease, aspect-ratio 0.45s ease;
     }
-    .cover:hover { transform: scale(1.015); }
     body[data-cover-shape="tall"] .cover { aspect-ratio: 4 / 5; }
     body[data-cover-shape="wide"] .cover { aspect-ratio: 5 / 4; }
     body[data-cover-shape="square"] .cover { aspect-ratio: 1 / 1; }
 
-    .float-tool {
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    }
-    .float-tool:hover {
-      transform: translateY(-2px) scale(1.04);
-      background: rgba(255, 255, 255, 0.9);
-      box-shadow: 0 10px 24px rgba(23, 32, 25, 0.12);
-    }
-
-    .save-btn,
     .create-btn {
       border-radius: calc(var(--radius-chip) - 2px);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-radius 0.45s ease;
-    }
-    .create-btn {
       background: var(--accent);
       color: #fff;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
     .create-btn:hover {
       transform: translateY(-1px);
@@ -238,7 +216,6 @@
     body[data-style="digital"] #title { font-family: var(--font-ui); font-weight: 700; letter-spacing: -0.06em; font-style: normal; text-transform: none; }
 
     .accent-link { color: var(--link); }
-    .accent-link:hover { filter: brightness(0.85); }
     .badge-new {
       background: var(--accent);
       color: #fff;
@@ -256,7 +233,6 @@
       pointer-events: none;
       z-index: 0;
       animation: drift 12s ease-in-out infinite;
-      transition: background 0.6s ease, opacity 0.6s ease;
     }
 
     @keyframes drift {
@@ -273,14 +249,8 @@
       70% { transform: rotate(300deg) scale(0.96); }
       100% { transform: rotate(360deg) scale(1); }
     }
-    @keyframes pulse-ring {
-      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
-      100% { box-shadow: 0 0 0 18px transparent; }
-    }
 
     .rise { animation: rise 0.55s ease both; }
-    .delay-1 { animation-delay: 0.08s; }
-    .delay-2 { animation-delay: 0.16s; }
 
     .dice-cta {
       position: fixed;
@@ -297,13 +267,8 @@
       border: 0;
       cursor: pointer;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
-      transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.2s ease;
     }
-    .dice-cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
-    }
-    .dice-cta:active { transform: translateY(0) scale(0.98); }
+    .dice-cta:hover { transform: translateY(-2px); }
     .dice-cta .dice-icon {
       display: grid;
       place-items: center;
@@ -312,17 +277,8 @@
       border-radius: 0.9rem;
       background: color-mix(in srgb, #fff 14%, transparent);
       font-size: 1.35rem;
-      line-height: 1;
     }
-    .dice-cta.is-rolling .dice-icon {
-      animation: dice-spin 0.55s ease;
-    }
-    .dice-cta.is-rolling {
-      animation: pulse-ring 0.55s ease;
-    }
-    .dice-cta .dice-copy {
-      text-align: left;
-    }
+    .dice-cta.is-rolling .dice-icon { animation: dice-spin 0.55s ease; }
     .dice-cta .dice-label {
       display: block;
       font-size: 0.72rem;
@@ -352,24 +308,41 @@
       font-size: 0.85rem;
       font-weight: 600;
       transition: opacity 0.25s ease, transform 0.25s ease;
-      backdrop-filter: blur(10px);
     }
     #roll-toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
+    .view { display: none; }
+    .view.is-active { display: block; }
+
+    .event-cover {
+      background: var(--cover);
+      border-radius: calc(var(--radius-panel) - 4px);
+    }
+
+    input, textarea, select {
+      color: var(--ink);
+      font-family: inherit;
+    }
+    input::placeholder, textarea::placeholder {
+      color: color-mix(in srgb, var(--mute) 85%, transparent);
+    }
+
     @media (max-width: 640px) {
       .dice-cta .dice-copy { display: none; }
       .dice-cta { padding: 0.85rem; }
-      #roll-toast { bottom: 5.5rem; max-width: calc(100vw - 2rem); text-align: center; }
+      .nav-rail { width: 3.5rem; }
     }
+
+    body[data-view="event"] .dice-cta { display: none; }
   </style>
 </head>
 <body
+  data-view="create"
   data-style="classic"
   data-layout="default"
-  data-rail="left"
   data-density="cozy"
   data-radius="round"
   data-cover-shape="square"
@@ -379,195 +352,255 @@
   <div class="orb h-72 w-72 right-[12%] top-[10%]" style="background: var(--bg-2); animation-delay: -4s;"></div>
   <div class="orb h-56 w-56 left-[45%] bottom-[8%]" style="background: var(--bg-3); animation-delay: -7s;"></div>
 
-  <div class="shell relative z-10 mx-auto flex min-h-screen">
-    <!-- Icon rail -->
-    <aside class="rail glass rise sticky top-3 flex h-[calc(100vh-1.5rem)] shrink-0 flex-col items-center justify-between py-4 md:h-[calc(100vh-2.5rem)] md:top-5">
-      <div class="flex flex-col items-center gap-2">
-        <div class="brand-mark mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--ink)] text-sm font-bold text-white">S</div>
-        <a href="#" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Home">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1v-9.5z"/></svg>
-        </a>
-        <a href="#" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Discover">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg>
-        </a>
-        <a href="#" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-current="page" aria-label="Create">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
-        </a>
-        <a href="#" class="rail-btn relative flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Inbox">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4V6z"/><path d="M4 7l8 6 8-6"/></svg>
-          <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500"></span>
-        </a>
-      </div>
-      <div class="flex flex-col items-center gap-2">
-        <a href="#" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Settings">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.3.7.9 1.2 1.6 1.2H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
-        </a>
-        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--bg-2)] to-[color:var(--accent)] text-xs font-bold text-white shadow-sm">MO</div>
-      </div>
-    </aside>
-
-    <!-- Main workspace -->
-    <main class="workspace glass rise delay-1 flex min-h-[calc(100vh-1.5rem)] flex-1 flex-col md:min-h-[calc(100vh-2.5rem)]">
-      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p id="brand-label" class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--mute)]">Solstice</p>
-          <p id="brand-sub" class="text-sm text-[var(--mute)]">Compose a gathering</p>
-        </div>
-        <button id="public-btn" type="button" class="glass-soft inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium transition hover:bg-white/70" style="border-radius: var(--radius-chip);">
-          <svg class="h-4 w-4 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
-          <span id="public-label">Make it public</span>
-          <span class="text-[var(--mute)]">›</span>
-        </button>
-      </div>
-
-      <div class="compose-grid flex-1">
-        <!-- Form column -->
-        <section class="form-col space-y-6">
-          <div>
-            <input
-              id="title"
-              type="text"
-              placeholder="Untitled Event"
-              class="w-full border-0 bg-transparent font-bold tracking-tight outline-none"
-            />
-            <div class="mt-4 flex flex-wrap gap-2" id="styles" role="group" aria-label="Event style">
-              <button type="button" data-style="classic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="true">Classic</button>
-              <button type="button" data-style="eclectic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Eclectic</button>
-              <button type="button" data-style="fancy" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Fancy</button>
-              <button type="button" data-style="literary" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] italic" aria-pressed="false">Literary</button>
-              <button type="button" data-style="digital" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Digital</button>
-            </div>
+  <div class="shell relative z-10 mx-auto">
+    <div class="panel rise overflow-hidden">
+      <div class="panel-inner">
+        <!-- Nav inside main panel -->
+        <aside class="nav-rail">
+          <div class="flex flex-col items-center gap-2">
+            <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--ink)] text-sm font-bold text-white">S</div>
+            <button type="button" data-nav="create" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Create" aria-current="page">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" data-nav="event" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Event page" disabled title="Create an event first">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            </button>
+            <button type="button" class="rail-btn flex h-10 w-10 items-center justify-center rounded-2xl text-[var(--mute)]" aria-label="Discover">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg>
+            </button>
           </div>
+          <div class="flex flex-col items-center gap-2">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--bg-2)] to-[color:var(--accent)] text-xs font-bold text-white shadow-sm">MO</div>
+          </div>
+        </aside>
 
-          <div class="glass-soft p-4" style="border-radius: calc(var(--radius-panel) - 8px);">
-            <button type="button" class="field-row flex w-full items-center justify-between rounded-2xl px-2 py-2 text-left">
+        <div class="workspace">
+          <!-- CREATE VIEW -->
+          <section id="view-create" class="view is-active">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p class="text-lg font-semibold">Set a date…</p>
-                <p class="mt-1 text-sm text-[var(--mute)]">Fri, Jul 17 · 8:00–9:00 PM · Detroit</p>
+                <p id="brand-label" class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--mute)]">Solstice</p>
+                <p id="brand-sub" class="text-sm text-[var(--mute)]">Compose a gathering</p>
               </div>
-              <svg class="h-5 w-5 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
-            </button>
-            <a href="#" class="accent-link mt-2 inline-flex text-sm font-medium">
-              Can’t decide when? Poll your guests →
-            </a>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <div class="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--bg-2)] to-[color:var(--accent)] text-sm font-bold text-white">MO</div>
-            <div class="min-w-0 flex-1">
-              <label class="block text-sm font-medium">
-                Hosted by
-                <input
-                  id="host"
-                  type="text"
-                  placeholder="(optional) host nickname"
-                  class="mt-1 w-full border-0 bg-transparent text-sm text-[var(--mute)] outline-none placeholder:text-[var(--mute)]"
-                />
-              </label>
-              <button type="button" class="accent-link mt-1 text-sm font-medium">+ Add cohosts</button>
+              <button id="public-btn" type="button" class="glass-soft inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium" style="border-radius: var(--radius-chip);">
+                <svg class="h-4 w-4 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
+                <span id="public-label">Make it public</span>
+              </button>
             </div>
-          </div>
 
-          <div class="overflow-hidden border border-white/50 bg-white/35" style="border-radius: calc(var(--radius-panel) - 8px);">
-            <label class="field-row flex w-full cursor-text items-center gap-3 px-4 py-3.5 text-left">
-              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-              </span>
-              <input
-                id="location"
-                type="text"
-                placeholder="Add a location or link"
-                class="w-full bg-transparent text-sm font-medium outline-none placeholder:text-[var(--mute)]"
-              />
-            </label>
-            <button type="button" class="field-row flex w-full items-center justify-between gap-3 border-t border-white/40 px-4 py-3.5 text-left">
-              <span class="flex items-center gap-3">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 7 0 0114 0"/></svg>
-                </span>
-                <span class="text-sm font-medium">Unlimited spots</span>
-              </span>
-              <span class="text-sm text-[var(--mute)]">Capacity</span>
-            </button>
-            <button type="button" class="field-row flex w-full items-center justify-between gap-3 border-t border-white/40 px-4 py-3.5 text-left">
-              <span class="flex items-center gap-3">
-                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 7H3.5l1.5 4h14l1.5-4z"/><path d="M6 11v6a2 2 0 002 2h8a2 2 0 002-2v-6"/></svg>
-                </span>
-                <span class="text-sm font-medium text-[var(--mute)]">Cost per person</span>
-              </span>
-              <span class="badge-new px-2.5 py-1 text-[11px] font-semibold">New · Sell tickets</span>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Link</button>
-            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Playlist</button>
-            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Dress code</button>
-            <button type="button" class="quick-chip glass-soft px-3 py-1.5 text-sm font-medium text-[var(--mute)] transition hover:bg-white/70">+ Notes</button>
-            <button type="button" class="accent-link px-3 py-1.5 text-sm font-medium">Show more</button>
-          </div>
-
-          <div class="glass-soft flex items-center justify-between px-4 py-3" style="border-radius: calc(var(--radius-panel) - 8px);">
-            <div class="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-              <span class="text-sm font-medium">Require approval</span>
-              <span class="text-xs text-[var(--mute)]">Guests wait for a yes</span>
-            </div>
-            <button id="approval" type="button" role="switch" aria-checked="false" class="toggle relative h-6 w-11 rounded-full bg-black/15">
-              <span class="knob absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow"></span>
-            </button>
-          </div>
-        </section>
-
-        <!-- Preview column -->
-        <section class="preview-col rise delay-2 relative flex flex-col gap-4">
-          <div class="relative">
-            <div id="cover" class="cover aspect-square w-full overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.18)] ring-1 ring-white/50">
-              <div class="flex h-full flex-col items-center justify-center p-6 text-center text-white">
-                <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
-                  <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-2h6l2 2h3v12H4V7z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <div class="compose-grid">
+              <div class="form-col space-y-5">
+                <div>
+                  <input id="title" type="text" placeholder="Untitled Event" class="w-full border-0 bg-transparent font-bold tracking-tight outline-none" />
+                  <div class="mt-4 flex flex-wrap gap-2" id="styles" role="group" aria-label="Event style">
+                    <button type="button" data-style="classic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="true">Classic</button>
+                    <button type="button" data-style="eclectic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Eclectic</button>
+                    <button type="button" data-style="fancy" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Fancy</button>
+                    <button type="button" data-style="literary" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)] italic" aria-pressed="false">Literary</button>
+                    <button type="button" data-style="digital" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Digital</button>
+                  </div>
                 </div>
-                <p id="cover-title" class="text-xl font-semibold drop-shadow-sm">Your event cover</p>
-                <p class="mt-1 text-sm text-white/85">Drop art, or roll the dice</p>
+
+                <div class="glass-soft space-y-3 p-4" style="border-radius: calc(var(--radius-panel) - 8px);">
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="block text-sm">
+                      <span class="mb-1 block font-medium text-[var(--mute)]">Start date</span>
+                      <input id="start-date" type="date" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
+                    </label>
+                    <label class="block text-sm">
+                      <span class="mb-1 block font-medium text-[var(--mute)]">Start time</span>
+                      <input id="start-time" type="time" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
+                    </label>
+                    <label class="block text-sm">
+                      <span class="mb-1 block font-medium text-[var(--mute)]">End date</span>
+                      <input id="end-date" type="date" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
+                    </label>
+                    <label class="block text-sm">
+                      <span class="mb-1 block font-medium text-[var(--mute)]">End time</span>
+                      <input id="end-time" type="time" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
+                    </label>
+                  </div>
+                  <label class="block text-sm">
+                    <span class="mb-1 block font-medium text-[var(--mute)]">Timezone</span>
+                    <input id="timezone" type="text" placeholder="e.g. GMT-04:00 Detroit" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-sm">
+                    <input id="poll-guests" type="checkbox" class="h-4 w-4 accent-[var(--accent)]" />
+                    <span class="font-medium">Poll guests for a better time</span>
+                  </label>
+                </div>
+
+                <div class="flex items-start gap-3">
+                  <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[color:var(--bg-2)] to-[color:var(--accent)] text-sm font-bold text-white">MO</div>
+                  <label class="min-w-0 flex-1 text-sm">
+                    <span class="font-medium">Hosted by</span>
+                    <input id="host" type="text" placeholder="(optional) host nickname" class="mt-1 w-full border-0 bg-transparent text-[var(--mute)] outline-none" />
+                  </label>
+                </div>
+
+                <div class="overflow-hidden border border-white/50 bg-white/35" style="border-radius: calc(var(--radius-panel) - 8px);">
+                  <label class="field-row flex w-full cursor-text items-center gap-3 px-4 py-3.5">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    </span>
+                    <input id="location" type="text" placeholder="Add a location or link" class="w-full bg-transparent text-sm font-medium outline-none" />
+                  </label>
+                  <label class="field-row flex w-full cursor-text items-center justify-between gap-3 border-t border-white/40 px-4 py-3.5">
+                    <span class="flex min-w-0 flex-1 items-center gap-3">
+                      <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 19a7 7 0 0114 0"/></svg>
+                      </span>
+                      <input id="capacity" type="text" placeholder="Unlimited spots" class="w-full bg-transparent text-sm font-medium outline-none" />
+                    </span>
+                    <span class="text-sm text-[var(--mute)]">Capacity</span>
+                  </label>
+                  <label class="field-row flex w-full cursor-text items-center justify-between gap-3 border-t border-white/40 px-4 py-3.5">
+                    <span class="flex min-w-0 flex-1 items-center gap-3">
+                      <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 7H3.5l1.5 4h14l1.5-4z"/><path d="M6 11v6a2 2 0 002 2h8a2 2 0 002-2v-6"/></svg>
+                      </span>
+                      <input id="cost" type="text" placeholder="Free / cost per person" class="w-full bg-transparent text-sm font-medium outline-none" />
+                    </span>
+                    <span class="badge-new px-2.5 py-1 text-[11px] font-semibold">Tickets</span>
+                  </label>
+                  <label class="field-row flex w-full cursor-text items-start gap-3 border-t border-white/40 px-4 py-3.5">
+                    <span class="mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white/70 text-[var(--mute)]">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h7l5 5v13a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>
+                    </span>
+                    <textarea id="description" rows="3" placeholder="Add a description" class="w-full resize-none bg-transparent text-sm font-medium outline-none"></textarea>
+                  </label>
+                </div>
+
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <label class="glass-soft block px-3 py-2 text-sm" style="border-radius: var(--radius-chip);">
+                    <span class="text-[var(--mute)]">+ Link</span>
+                    <input id="extra-link" type="url" placeholder="https://" class="mt-1 w-full bg-transparent outline-none" />
+                  </label>
+                  <label class="glass-soft block px-3 py-2 text-sm" style="border-radius: var(--radius-chip);">
+                    <span class="text-[var(--mute)]">+ Playlist</span>
+                    <input id="playlist" type="text" placeholder="Playlist name or URL" class="mt-1 w-full bg-transparent outline-none" />
+                  </label>
+                  <label class="glass-soft block px-3 py-2 text-sm" style="border-radius: var(--radius-chip);">
+                    <span class="text-[var(--mute)]">+ Dress code</span>
+                    <input id="dress-code" type="text" placeholder="e.g. Cocktail chic" class="mt-1 w-full bg-transparent outline-none" />
+                  </label>
+                  <label class="glass-soft block px-3 py-2 text-sm" style="border-radius: var(--radius-chip);">
+                    <span class="text-[var(--mute)]">+ Notes</span>
+                    <input id="notes" type="text" placeholder="Anything else?" class="mt-1 w-full bg-transparent outline-none" />
+                  </label>
+                </div>
+
+                <div class="glass-soft flex items-center justify-between gap-3 px-4 py-3" style="border-radius: calc(var(--radius-panel) - 8px);">
+                  <div>
+                    <p class="text-sm font-medium">Require approval</p>
+                    <p class="text-xs text-[var(--mute)]">Guests wait for a yes</p>
+                  </div>
+                  <button id="approval" type="button" role="switch" aria-checked="false" class="toggle relative h-6 w-11 rounded-full bg-black/15">
+                    <span class="knob absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="preview-col flex flex-col gap-4">
+                <div class="relative">
+                  <div id="cover" class="cover aspect-square w-full overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.18)] ring-1 ring-white/50">
+                    <div class="flex h-full flex-col items-center justify-center p-6 text-center text-white">
+                      <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
+                        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-2h6l2 2h3v12H4V7z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                      </div>
+                      <p id="cover-title" class="text-xl font-semibold drop-shadow-sm">Your event cover</p>
+                      <p class="mt-1 text-sm text-white/85">Drop art, or roll the dice</p>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="glass-soft flex items-center justify-between gap-3 px-4 py-3" style="border-radius: calc(var(--radius-panel) - 10px);">
+                  <span class="text-sm font-medium">RSVP style</span>
+                  <select id="rsvp-style" class="rounded-full bg-white/70 px-3 py-1.5 text-sm font-medium outline-none">
+                    <option value="👍 Emojis">👍 Emojis</option>
+                    <option value="Yes / No">Yes / No</option>
+                    <option value="Going / Maybe / No">Going / Maybe / No</option>
+                  </select>
+                </label>
+
+                <div class="mt-auto flex flex-col gap-3 sm:flex-row">
+                  <button id="save-draft" type="button" class="glass-soft flex-1 px-5 py-3.5 text-sm font-semibold" style="border-radius: calc(var(--radius-chip) - 2px);">
+                    Save draft
+                  </button>
+                  <button id="create-btn" type="button" class="create-btn flex-1 px-5 py-3.5 text-sm font-semibold">
+                    Create Event
+                  </button>
+                </div>
               </div>
             </div>
-            <button type="button" class="absolute bottom-4 right-4 inline-flex items-center gap-2 bg-[var(--ink)] px-3.5 py-2 text-sm font-medium text-white shadow-lg transition hover:brightness-110" style="border-radius: var(--radius-chip);">
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4 11.5-11.5z"/></svg>
-              Edit
-            </button>
+          </section>
 
-            <div class="absolute -right-2 top-8 hidden flex-col gap-2 sm:flex lg:-right-3">
-              <button id="theme-tool" type="button" class="float-tool glass flex h-11 w-11 items-center justify-center rounded-full" title="Theme" aria-label="Shuffle theme">
-                <span class="h-6 w-6 rounded-full ring-2 ring-white" style="background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--accent));"></span>
+          <!-- EVENT DETAIL VIEW -->
+          <section id="view-event" class="view">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <button id="back-to-create" type="button" class="glass-soft inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium" style="border-radius: var(--radius-chip);">
+                ← Edit event
               </button>
-              <button type="button" class="float-tool glass flex h-11 w-11 items-center justify-center rounded-full text-[var(--mute)]" title="Effect" aria-label="Effect">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15z"/></svg>
-              </button>
-              <button type="button" class="float-tool glass flex h-11 w-11 items-center justify-center rounded-full text-[var(--mute)]" title="Preview" aria-label="Preview">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
+              <span id="event-visibility" class="glass-soft px-3 py-1.5 text-sm font-medium" style="border-radius: var(--radius-chip);">Public</span>
             </div>
-          </div>
 
-          <div class="glass-soft flex items-center justify-between px-4 py-3" style="border-radius: calc(var(--radius-panel) - 10px);">
-            <div class="flex items-center gap-2 text-sm font-medium">
-              <svg class="h-4 w-4 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9c.3.7.9 1.2 1.6 1.2H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
-              RSVP style
+            <div class="grid gap-8 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.1fr)]">
+              <div>
+                <div id="event-cover" class="event-cover aspect-square w-full overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.18)] ring-1 ring-white/50"></div>
+              </div>
+              <div class="space-y-5">
+                <div>
+                  <p id="event-style" class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--mute)]">Classic</p>
+                  <h1 id="event-title" class="mt-2 text-4xl font-bold tracking-tight md:text-5xl">Untitled Event</h1>
+                  <p id="event-host" class="mt-3 text-sm text-[var(--mute)]">Hosted by —</p>
+                </div>
+
+                <div class="glass-soft space-y-3 p-4" style="border-radius: calc(var(--radius-panel) - 8px);">
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[var(--mute)]">When</p>
+                    <p id="event-when" class="mt-1 text-base font-medium">—</p>
+                  </div>
+                  <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[var(--mute)]">Where</p>
+                    <p id="event-where" class="mt-1 text-base font-medium">—</p>
+                  </div>
+                  <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--mute)]">Capacity</p>
+                      <p id="event-capacity" class="mt-1 text-base font-medium">—</p>
+                    </div>
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-wider text-[var(--mute)]">Cost</p>
+                      <p id="event-cost" class="mt-1 text-base font-medium">—</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-[var(--mute)]">About</p>
+                  <p id="event-description" class="mt-2 whitespace-pre-wrap text-base leading-relaxed">—</p>
+                </div>
+
+                <div id="event-extras" class="grid gap-3 sm:grid-cols-2"></div>
+
+                <div class="glass-soft flex flex-wrap items-center justify-between gap-3 px-4 py-3" style="border-radius: calc(var(--radius-panel) - 8px);">
+                  <div>
+                    <p class="text-sm font-medium">RSVP</p>
+                    <p id="event-rsvp" class="text-sm text-[var(--mute)]">👍 Emojis</p>
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" class="create-btn px-4 py-2 text-sm font-semibold">I’m in</button>
+                    <button type="button" class="glass-soft px-4 py-2 text-sm font-semibold" style="border-radius: calc(var(--radius-chip) - 2px);">Maybe</button>
+                  </div>
+                </div>
+
+                <p id="event-meta" class="text-xs text-[var(--mute)]"></p>
+              </div>
             </div>
-            <button type="button" class="bg-white/70 px-3 py-1.5 text-sm font-medium" style="border-radius: var(--radius-chip);">👍 Emojis</button>
-          </div>
-
-          <div class="mt-auto flex flex-col gap-3 sm:flex-row">
-            <button type="button" class="save-btn glass-soft flex-1 px-5 py-3.5 text-sm font-semibold text-[var(--ink)] transition hover:bg-white/70">
-              Save draft
-            </button>
-            <button id="create-btn" type="button" class="create-btn flex-1 px-5 py-3.5 text-sm font-semibold">
-              Create Event
-            </button>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
-    </main>
+    </div>
   </div>
 
   <button id="dice-cta" class="dice-cta" type="button" aria-label="Roll a new look">
@@ -580,6 +613,9 @@
   <div id="roll-toast" role="status" aria-live="polite"></div>
 
   <script>
+    const STORAGE_KEY = 'solstice-event-v1';
+    const LOOK_KEY = 'solstice-look-v1';
+
     const palettes = [
       {
         name: 'Harbor Mist',
@@ -606,14 +642,6 @@
         cover: 'radial-gradient(circle at 30% 25%, #7dd3fc 0%, transparent 42%), radial-gradient(circle at 70% 70%, #38bdf8 0%, transparent 45%), linear-gradient(150deg, #0c4a6e 0%, #0284c7 55%, #a5f3fc 100%)',
       },
       {
-        name: 'Noir Bloom',
-        ink: '#f5f1ea', mute: '#b7aea3', accent: '#e11d48', link: '#fb7185',
-        glass: 'rgba(28,25,23,0.62)', glassSoft: 'rgba(41,37,36,0.5)',
-        bg1: 'rgba(244,63,94,0.28)', bg2: 'rgba(251,113,133,0.22)', bg3: 'rgba(253,186,116,0.18)', bg4: 'rgba(120,113,108,0.25)',
-        bgBase: 'linear-gradient(160deg, #1c1917 0%, #292524 50%, #0c0a09 100%)',
-        cover: 'radial-gradient(circle at 25% 25%, #fb7185 0%, transparent 40%), radial-gradient(circle at 75% 40%, #fdba74 0%, transparent 42%), linear-gradient(140deg, #4c0519 0%, #e11d48 50%, #fdba74 100%)',
-      },
-      {
         name: 'Matcha Paper',
         ink: '#1f2a1c', mute: '#66725f', accent: '#3f6212', link: '#4d7c0f',
         glass: 'rgba(247,250,240,0.6)', glassSoft: 'rgba(236,253,245,0.42)',
@@ -630,110 +658,84 @@
         cover: 'radial-gradient(circle at 30% 20%, #fdba74 0%, transparent 40%), radial-gradient(circle at 70% 70%, #fca5a5 0%, transparent 42%), linear-gradient(145deg, #7c2d12 0%, #ea580c 55%, #fecaca 100%)',
       },
       {
-        name: 'Electric Lime',
-        ink: '#101828', mute: '#667085', accent: '#ca8a04', link: '#a16207',
-        glass: 'rgba(255,255,255,0.6)', glassSoft: 'rgba(255,255,255,0.4)',
-        bg1: 'rgba(250,204,21,0.4)', bg2: 'rgba(163,230,53,0.3)', bg3: 'rgba(56,189,248,0.25)', bg4: 'rgba(251,191,36,0.3)',
-        bgBase: 'linear-gradient(150deg, #fefce8 0%, #ecfccb 40%, #f0f9ff 100%)',
-        cover: 'radial-gradient(circle at 25% 25%, #facc15 0%, transparent 40%), radial-gradient(circle at 75% 35%, #a3e635 0%, transparent 42%), linear-gradient(140deg, #365314 0%, #ca8a04 50%, #38bdf8 100%)',
-      },
-      {
-        name: 'Midnight Orchid',
-        ink: '#f8fafc', mute: '#cbd5e1', accent: '#7c3aed', link: '#a78bfa',
-        glass: 'rgba(15,23,42,0.58)', glassSoft: 'rgba(30,41,59,0.48)',
-        bg1: 'rgba(167,139,250,0.28)', bg2: 'rgba(244,114,182,0.22)', bg3: 'rgba(56,189,248,0.18)', bg4: 'rgba(99,102,241,0.22)',
-        bgBase: 'linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #111827 100%)',
-        cover: 'radial-gradient(circle at 25% 25%, #a78bfa 0%, transparent 40%), radial-gradient(circle at 75% 40%, #f472b6 0%, transparent 42%), linear-gradient(140deg, #312e81 0%, #7c3aed 50%, #f472b6 100%)',
+        name: 'Noir Bloom',
+        ink: '#f5f1ea', mute: '#b7aea3', accent: '#e11d48', link: '#fb7185',
+        glass: 'rgba(28,25,23,0.62)', glassSoft: 'rgba(41,37,36,0.5)',
+        bg1: 'rgba(244,63,94,0.28)', bg2: 'rgba(251,113,133,0.22)', bg3: 'rgba(253,186,116,0.18)', bg4: 'rgba(120,113,108,0.25)',
+        bgBase: 'linear-gradient(160deg, #1c1917 0%, #292524 50%, #0c0a09 100%)',
+        cover: 'radial-gradient(circle at 25% 25%, #fb7185 0%, transparent 40%), radial-gradient(circle at 75% 40%, #fdba74 0%, transparent 42%), linear-gradient(140deg, #4c0519 0%, #e11d48 50%, #fdba74 100%)',
       },
     ];
 
     const fontPairs = [
-      {
-        name: 'Sora + Fraunces',
-        ui: 'Sora',
-        display: 'Fraunces',
-        href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&display=swap',
-      },
-      {
-        name: 'DM Sans + Playfair',
-        ui: 'DM Sans',
-        display: 'Playfair Display',
-        href: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap',
-      },
-      {
-        name: 'Space Grotesk + Instrument Serif',
-        ui: 'Space Grotesk',
-        display: 'Instrument Serif',
-        href: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap',
-      },
-      {
-        name: 'Manrope + Libre Baskerville',
-        ui: 'Manrope',
-        display: 'Libre Baskerville',
-        href: 'https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap',
-      },
-      {
-        name: 'Outfit + Syne',
-        ui: 'Outfit',
-        display: 'Syne',
-        href: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap',
-      },
-      {
-        name: 'IBM Plex Sans + IBM Plex Serif',
-        ui: 'IBM Plex Sans',
-        display: 'IBM Plex Serif',
-        href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,400&display=swap',
-      },
+      { name: 'Sora + Fraunces', ui: 'Sora', display: 'Fraunces', href: 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600;700&display=swap' },
+      { name: 'DM Sans + Playfair', ui: 'DM Sans', display: 'Playfair Display', href: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap' },
+      { name: 'Space Grotesk + Instrument', ui: 'Space Grotesk', display: 'Instrument Serif', href: 'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap' },
+      { name: 'Manrope + Libre', ui: 'Manrope', display: 'Libre Baskerville', href: 'https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap' },
+      { name: 'Outfit + Syne', ui: 'Outfit', display: 'Syne', href: 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap' },
     ];
 
     const layouts = ['default', 'swap', 'wide-preview', 'stack-preview', 'compact'];
-    const rails = ['left', 'right'];
     const densities = ['cozy', 'airy', 'compact'];
     const radii = ['soft', 'round', 'sharp', 'chunky'];
     const coverShapes = ['square', 'tall', 'wide'];
-    const styles = ['classic', 'eclectic', 'fancy', 'literary', 'digital'];
+    const styleOptions = ['classic', 'eclectic', 'fancy', 'literary', 'digital'];
     const brandLines = [
       ['Solstice', 'Compose a gathering'],
       ['Solstice', 'Design the night'],
-      ['Solstice', 'Shape the invite'],
       ['Aura Room', 'Build something worth showing up for'],
-      ['Field Notes', 'Plan it, then pass it around'],
     ];
 
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const pickDifferent = (arr, current) => {
-      if (arr.length < 2) return arr[0];
       let next = pick(arr);
       let guard = 0;
-      while (next === current && guard < 8) {
-        next = pick(arr);
-        guard += 1;
-      }
+      while (next === current && guard < 8) { next = pick(arr); guard += 1; }
       return next;
     };
 
     const body = document.body;
     const fontLink = document.getElementById('font-link');
     const cover = document.getElementById('cover');
+    const eventCover = document.getElementById('event-cover');
     const title = document.getElementById('title');
-    const host = document.getElementById('host');
-    const locationInput = document.getElementById('location');
     const coverTitle = document.getElementById('cover-title');
     const stylesEl = document.getElementById('styles');
     const approval = document.getElementById('approval');
     const publicBtn = document.getElementById('public-btn');
     const publicLabel = document.getElementById('public-label');
     const createBtn = document.getElementById('create-btn');
+    const saveDraft = document.getElementById('save-draft');
     const diceCta = document.getElementById('dice-cta');
     const toast = document.getElementById('roll-toast');
     const brandLabel = document.getElementById('brand-label');
     const brandSub = document.getElementById('brand-sub');
+    const viewCreate = document.getElementById('view-create');
+    const viewEvent = document.getElementById('view-event');
+    const navCreate = document.querySelector('[data-nav="create"]');
+    const navEvent = document.querySelector('[data-nav="event"]');
 
     let isPublic = false;
     let currentPaletteName = palettes[0].name;
     let currentFontName = fontPairs[0].name;
     let currentLayout = 'default';
+    let currentCover = palettes[0].cover;
     let rolling = false;
+    let hasCreatedEvent = false;
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    // Defaults for easy testing
+    document.getElementById('start-date').value = todayISO();
+    document.getElementById('end-date').value = todayISO();
+    document.getElementById('start-time').value = '20:00';
+    document.getElementById('end-time').value = '21:00';
+    document.getElementById('timezone').value = 'GMT-04:00 Detroit';
+    document.getElementById('capacity').value = 'Unlimited spots';
+    document.getElementById('cost').value = 'Free';
 
     function applyPalette(palette) {
       const root = document.documentElement.style;
@@ -752,7 +754,9 @@
       root.setProperty('--shadow', palette.ink.startsWith('#f') || palette.ink.startsWith('#F')
         ? '0 20px 60px rgba(0,0,0,0.45)'
         : '0 20px 60px rgba(23,32,25,0.12)');
+      currentCover = palette.cover;
       cover.style.background = palette.cover;
+      eventCover.style.background = palette.cover;
       currentPaletteName = palette.name;
     }
 
@@ -777,62 +781,208 @@
       showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
     }
 
+    function formatDateLabel(dateStr, timeStr) {
+      if (!dateStr && !timeStr) return 'TBD';
+      let label = dateStr || '';
+      try {
+        if (dateStr) {
+          const d = new Date(`${dateStr}T12:00:00`);
+          label = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+      } catch (_) {}
+      if (timeStr) {
+        const [h, m] = timeStr.split(':').map(Number);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const hr = ((h + 11) % 12) + 1;
+        label += ` · ${hr}:${String(m).padStart(2, '0')} ${ampm}`;
+      }
+      return label;
+    }
+
+    function collectFormData() {
+      return {
+        title: title.value.trim() || 'Untitled Event',
+        style: body.dataset.style || 'classic',
+        startDate: document.getElementById('start-date').value,
+        startTime: document.getElementById('start-time').value,
+        endDate: document.getElementById('end-date').value,
+        endTime: document.getElementById('end-time').value,
+        timezone: document.getElementById('timezone').value.trim(),
+        pollGuests: document.getElementById('poll-guests').checked,
+        host: document.getElementById('host').value.trim(),
+        location: document.getElementById('location').value.trim(),
+        capacity: document.getElementById('capacity').value.trim() || 'Unlimited spots',
+        cost: document.getElementById('cost').value.trim() || 'Free',
+        description: document.getElementById('description').value.trim(),
+        extraLink: document.getElementById('extra-link').value.trim(),
+        playlist: document.getElementById('playlist').value.trim(),
+        dressCode: document.getElementById('dress-code').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        requireApproval: approval.getAttribute('aria-checked') === 'true',
+        isPublic,
+        rsvpStyle: document.getElementById('rsvp-style').value,
+        cover: currentCover,
+        paletteName: currentPaletteName,
+        fontName: currentFontName,
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    function fillForm(data) {
+      if (!data) return;
+      title.value = data.title || '';
+      setStyle(data.style || 'classic');
+      document.getElementById('start-date').value = data.startDate || '';
+      document.getElementById('start-time').value = data.startTime || '';
+      document.getElementById('end-date').value = data.endDate || '';
+      document.getElementById('end-time').value = data.endTime || '';
+      document.getElementById('timezone').value = data.timezone || '';
+      document.getElementById('poll-guests').checked = !!data.pollGuests;
+      document.getElementById('host').value = data.host || '';
+      document.getElementById('location').value = data.location || '';
+      document.getElementById('capacity').value = data.capacity || '';
+      document.getElementById('cost').value = data.cost || '';
+      document.getElementById('description').value = data.description || '';
+      document.getElementById('extra-link').value = data.extraLink || '';
+      document.getElementById('playlist').value = data.playlist || '';
+      document.getElementById('dress-code').value = data.dressCode || '';
+      document.getElementById('notes').value = data.notes || '';
+      approval.setAttribute('aria-checked', String(!!data.requireApproval));
+      isPublic = !!data.isPublic;
+      publicLabel.textContent = isPublic ? 'Public event' : 'Make it public';
+      document.getElementById('rsvp-style').value = data.rsvpStyle || '👍 Emojis';
+      if (data.cover) {
+        currentCover = data.cover;
+        cover.style.background = data.cover;
+        eventCover.style.background = data.cover;
+        document.documentElement.style.setProperty('--cover', data.cover);
+      }
+      coverTitle.textContent = title.value.trim() || 'Your event cover';
+    }
+
+    function renderEventPage(data) {
+      document.getElementById('event-title').textContent = data.title;
+      document.getElementById('event-style').textContent = `${data.style} style`;
+      document.getElementById('event-host').textContent = data.host
+        ? `Hosted by ${data.host}`
+        : 'Hosted by MO';
+      document.getElementById('event-visibility').textContent = data.isPublic ? 'Public event' : 'Private event';
+
+      const start = formatDateLabel(data.startDate, data.startTime);
+      const end = formatDateLabel(data.endDate, data.endTime);
+      let when = `${start} → ${end}`;
+      if (data.timezone) when += ` · ${data.timezone}`;
+      if (data.pollGuests) when += ' · Guest poll enabled';
+      document.getElementById('event-when').textContent = when;
+
+      document.getElementById('event-where').textContent = data.location || 'Location TBD';
+      document.getElementById('event-capacity').textContent = data.capacity;
+      document.getElementById('event-cost').textContent = data.cost;
+      document.getElementById('event-description').textContent = data.description || 'No description yet.';
+      document.getElementById('event-rsvp').textContent = `${data.rsvpStyle}${data.requireApproval ? ' · Approval required' : ''}`;
+      eventCover.style.background = data.cover || currentCover;
+
+      const extras = document.getElementById('event-extras');
+      extras.innerHTML = '';
+      const extraItems = [
+        data.extraLink && ['Link', data.extraLink],
+        data.playlist && ['Playlist', data.playlist],
+        data.dressCode && ['Dress code', data.dressCode],
+        data.notes && ['Notes', data.notes],
+      ].filter(Boolean);
+
+      if (extraItems.length === 0) {
+        extras.innerHTML = '<p class="text-sm text-[var(--mute)]">No extras added.</p>';
+      } else {
+        extraItems.forEach(([label, value]) => {
+          const card = document.createElement('div');
+          card.className = 'glass-soft p-4';
+          card.style.borderRadius = 'calc(var(--radius-panel) - 10px)';
+          card.innerHTML = `<p class="text-xs font-semibold uppercase tracking-wider text-[var(--mute)]">${label}</p><p class="mt-1 text-sm font-medium break-words">${value}</p>`;
+          extras.appendChild(card);
+        });
+      }
+
+      const created = data.createdAt ? new Date(data.createdAt).toLocaleString() : '';
+      document.getElementById('event-meta').textContent = created
+        ? `Created ${created}${data.paletteName ? ` · Look: ${data.paletteName}` : ''}`
+        : '';
+    }
+
+    function showView(name) {
+      body.dataset.view = name;
+      viewCreate.classList.toggle('is-active', name === 'create');
+      viewEvent.classList.toggle('is-active', name === 'event');
+      navCreate.setAttribute('aria-current', name === 'create' ? 'page' : 'false');
+      navEvent.setAttribute('aria-current', name === 'event' ? 'page' : 'false');
+      document.title = name === 'event' ? 'Event · Solstice' : 'Compose · Solstice';
+      history.replaceState(null, '', name === 'event' ? '#event' : '#create');
+    }
+
+    function snapshotFields() {
+      return {
+        title: title.value,
+        style: body.dataset.style || 'classic',
+        startDate: document.getElementById('start-date').value,
+        startTime: document.getElementById('start-time').value,
+        endDate: document.getElementById('end-date').value,
+        endTime: document.getElementById('end-time').value,
+        timezone: document.getElementById('timezone').value,
+        pollGuests: document.getElementById('poll-guests').checked,
+        host: document.getElementById('host').value,
+        location: document.getElementById('location').value,
+        capacity: document.getElementById('capacity').value,
+        cost: document.getElementById('cost').value,
+        description: document.getElementById('description').value,
+        extraLink: document.getElementById('extra-link').value,
+        playlist: document.getElementById('playlist').value,
+        dressCode: document.getElementById('dress-code').value,
+        notes: document.getElementById('notes').value,
+        requireApproval: approval.getAttribute('aria-checked') === 'true',
+        isPublic,
+        rsvpStyle: document.getElementById('rsvp-style').value,
+        cover: currentCover,
+      };
+    }
+
     function rollLook() {
-      if (rolling) return;
+      if (rolling || body.dataset.view === 'event') return;
       rolling = true;
       diceCta.classList.add('is-rolling');
       body.classList.add('is-rolling');
 
-      const saved = {
-        title: title.value,
-        host: host.value,
-        location: locationInput.value,
-        approval: approval.getAttribute('aria-checked'),
-        isPublic,
-      };
+      const saved = snapshotFields();
 
       window.setTimeout(() => {
         let palette = pick(palettes);
         if (palette.name === currentPaletteName) palette = pick(palettes);
-
         let fonts = pick(fontPairs);
         if (fonts.name === currentFontName) fonts = pick(fontPairs);
 
         const layout = pickDifferent(layouts, currentLayout);
-        const rail = pick(rails);
-        const density = pick(densities);
-        const radius = pick(radii);
-        const coverShape = pick(coverShapes);
-        const style = pick(styles);
-        const brand = pick(brandLines);
-
         applyPalette(palette);
         applyFonts(fonts);
         body.dataset.layout = layout;
-        body.dataset.rail = rail;
-        body.dataset.density = density;
-        body.dataset.radius = radius;
-        body.dataset.coverShape = coverShape;
-        setStyle(style);
+        body.dataset.density = pick(densities);
+        body.dataset.radius = pick(radii);
+        body.dataset.coverShape = pick(coverShapes);
+        setStyle(pick(styleOptions));
+        const brand = pick(brandLines);
         brandLabel.textContent = brand[0];
         brandSub.textContent = brand[1];
         currentLayout = layout;
 
-        // Restore preserved data after visual reshuffle
-        title.value = saved.title;
-        host.value = saved.host;
-        locationInput.value = saved.location;
-        approval.setAttribute('aria-checked', saved.approval);
-        isPublic = saved.isPublic;
-        publicLabel.textContent = isPublic ? 'Public event' : 'Make it public';
-        coverTitle.textContent = saved.title.trim() || 'Your event cover';
+        fillForm({
+          ...saved,
+          style: body.dataset.style,
+          cover: currentCover,
+        });
 
         body.classList.remove('is-rolling');
         window.setTimeout(() => {
           diceCta.classList.remove('is-rolling');
           rolling = false;
         }, 200);
-
         showToast(`${palette.name} · ${fonts.ui}`);
       }, 220);
     }
@@ -841,13 +991,6 @@
       const btn = e.target.closest('[data-style]');
       if (!btn) return;
       setStyle(btn.dataset.style);
-    });
-
-    document.getElementById('theme-tool').addEventListener('click', () => {
-      let palette = pick(palettes);
-      if (palette.name === currentPaletteName) palette = pick(palettes);
-      applyPalette(palette);
-      showToast(palette.name);
     });
 
     approval.addEventListener('click', () => {
@@ -864,13 +1007,54 @@
       coverTitle.textContent = title.value.trim() || 'Your event cover';
     });
 
+    saveDraft.addEventListener('click', () => {
+      const data = collectFormData();
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      showToast('Draft saved');
+    });
+
     createBtn.addEventListener('click', () => {
-      const name = title.value.trim() || 'Untitled Event';
-      createBtn.textContent = `Created “${name}”`;
-      setTimeout(() => { createBtn.textContent = 'Create Event'; }, 1600);
+      const data = collectFormData();
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      hasCreatedEvent = true;
+      navEvent.disabled = false;
+      navEvent.removeAttribute('title');
+      renderEventPage(data);
+      showView('event');
+      showToast('Event created');
+    });
+
+    document.getElementById('back-to-create').addEventListener('click', () => {
+      showView('create');
+    });
+
+    navCreate.addEventListener('click', () => showView('create'));
+    navEvent.addEventListener('click', () => {
+      if (!hasCreatedEvent) return;
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      if (raw) renderEventPage(JSON.parse(raw));
+      showView('event');
     });
 
     diceCta.addEventListener('click', rollLook);
+
+    // Restore prior event if present
+    const existing = sessionStorage.getItem(STORAGE_KEY);
+    if (existing) {
+      try {
+        const data = JSON.parse(existing);
+        fillForm(data);
+        hasCreatedEvent = true;
+        navEvent.disabled = false;
+        navEvent.removeAttribute('title');
+        if (location.hash === '#event') {
+          renderEventPage(data);
+          showView('event');
+        }
+      } catch (_) {}
+    }
+
+    applyPalette(palettes[0]);
   </script>
 </body>
 </html>
