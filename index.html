@@ -205,15 +205,113 @@
     #title {
       font-family: var(--font-display);
       font-size: var(--title-size);
+      line-height: 1.15;
+      width: 100%;
+      min-height: 2.6em;
+      max-height: none;
+      overflow: visible;
+      resize: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      field-sizing: content;
       transition: font-family 0.25s ease, letter-spacing 0.25s ease, font-size 0.45s ease;
     }
     #title::placeholder { color: color-mix(in srgb, var(--ink) 28%, transparent); }
+
+    #event-title {
+      line-height: 1.15;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
 
     body[data-style="classic"] #title { font-family: var(--font-ui); font-weight: 700; letter-spacing: -0.03em; font-style: normal; text-transform: none; }
     body[data-style="eclectic"] #title { font-family: var(--font-ui); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: clamp(1.5rem, 3vw, 2.3rem); font-style: normal; }
     body[data-style="fancy"] #title { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; font-style: normal; text-transform: none; }
     body[data-style="literary"] #title { font-family: var(--font-display); font-weight: 500; font-style: italic; letter-spacing: -0.01em; text-transform: none; }
     body[data-style="digital"] #title { font-family: var(--font-ui); font-weight: 700; letter-spacing: -0.06em; font-style: normal; text-transform: none; }
+
+    .dt-pill {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      padding: 0.55rem 0.9rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dt-pill:hover {
+      background: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(23, 32, 25, 0.08);
+    }
+    .dt-pill[aria-expanded="true"] {
+      background: #fff;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+
+    .picker-popover {
+      position: absolute;
+      z-index: 40;
+      margin-top: 0.5rem;
+      width: min(18.5rem, calc(100vw - 3rem));
+      border-radius: 1.25rem;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 18px 50px rgba(23, 32, 25, 0.16);
+      padding: 0.85rem;
+      display: none;
+    }
+    .picker-popover.open { display: block; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.2rem;
+    }
+    .cal-cell {
+      aspect-ratio: 1;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .cal-cell:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .cal-cell.is-selected {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    .cal-cell.is-today:not(.is-selected) {
+      box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    .cal-cell:disabled { opacity: 0.28; cursor: default; }
+
+    .time-list {
+      max-height: 14rem;
+      overflow: auto;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .time-option {
+      width: 100%;
+      text-align: left;
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .time-option:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+    .time-option.is-selected {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
 
     .accent-link { color: var(--link); }
     .badge-new {
@@ -391,7 +489,7 @@
             <div class="compose-grid">
               <div class="form-col space-y-5">
                 <div>
-                  <input id="title" type="text" placeholder="Untitled Event" class="w-full border-0 bg-transparent font-bold tracking-tight outline-none" />
+                  <textarea id="title" rows="1" placeholder="Untitled Event" class="w-full border-0 bg-transparent font-bold tracking-tight outline-none"></textarea>
                   <div class="mt-4 flex flex-wrap gap-2" id="styles" role="group" aria-label="Event style">
                     <button type="button" data-style="classic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="true">Classic</button>
                     <button type="button" data-style="eclectic" class="style-chip glass-soft px-3.5 py-1.5 text-sm font-medium text-[var(--mute)]" aria-pressed="false">Eclectic</button>
@@ -401,33 +499,40 @@
                   </div>
                 </div>
 
-                <div class="glass-soft space-y-3 p-4" style="border-radius: calc(var(--radius-panel) - 8px);">
-                  <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="block text-sm">
-                      <span class="mb-1 block font-medium text-[var(--mute)]">Start date</span>
-                      <input id="start-date" type="date" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
-                    </label>
-                    <label class="block text-sm">
-                      <span class="mb-1 block font-medium text-[var(--mute)]">Start time</span>
-                      <input id="start-time" type="time" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
-                    </label>
-                    <label class="block text-sm">
-                      <span class="mb-1 block font-medium text-[var(--mute)]">End date</span>
-                      <input id="end-date" type="date" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
-                    </label>
-                    <label class="block text-sm">
-                      <span class="mb-1 block font-medium text-[var(--mute)]">End time</span>
-                      <input id="end-time" type="time" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
-                    </label>
+                <div class="glass-soft relative space-y-3 p-4" style="border-radius: calc(var(--radius-panel) - 8px);">
+                  <input type="hidden" id="start-date" />
+                  <input type="hidden" id="start-time" />
+                  <input type="hidden" id="end-date" />
+                  <input type="hidden" id="end-time" />
+
+                  <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span class="w-12 text-sm font-medium text-[var(--mute)]">Start</span>
+                    <div class="relative">
+                      <button type="button" id="btn-start-date" class="dt-pill" aria-haspopup="dialog" aria-expanded="false">Fri, Jul 17</button>
+                      <div id="pop-start-date" class="picker-popover" role="dialog" aria-label="Pick start date"></div>
+                    </div>
+                    <div class="relative">
+                      <button type="button" id="btn-start-time" class="dt-pill" aria-haspopup="listbox" aria-expanded="false">8:00 PM</button>
+                      <div id="pop-start-time" class="picker-popover" role="listbox" aria-label="Pick start time"></div>
+                    </div>
                   </div>
-                  <label class="block text-sm">
-                    <span class="mb-1 block font-medium text-[var(--mute)]">Timezone</span>
-                    <input id="timezone" type="text" placeholder="e.g. GMT-04:00 Detroit" class="w-full rounded-xl border border-white/50 bg-white/60 px-3 py-2 outline-none" />
-                  </label>
-                  <label class="inline-flex items-center gap-2 text-sm">
-                    <input id="poll-guests" type="checkbox" class="h-4 w-4 accent-[var(--accent)]" />
-                    <span class="font-medium">Poll guests for a better time</span>
-                  </label>
+
+                  <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span class="w-12 text-sm font-medium text-[var(--mute)]">End</span>
+                    <div class="relative">
+                      <button type="button" id="btn-end-date" class="dt-pill" aria-haspopup="dialog" aria-expanded="false">Fri, Jul 17</button>
+                      <div id="pop-end-date" class="picker-popover" role="dialog" aria-label="Pick end date"></div>
+                    </div>
+                    <div class="relative">
+                      <button type="button" id="btn-end-time" class="dt-pill" aria-haspopup="listbox" aria-expanded="false">9:00 PM</button>
+                      <div id="pop-end-time" class="picker-popover" role="listbox" aria-label="Pick end time"></div>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 border-t border-white/40 pt-3">
+                    <svg class="h-4 w-4 text-[var(--mute)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
+                    <input id="timezone" type="text" placeholder="Timezone" class="min-w-0 flex-1 border-0 bg-transparent text-sm font-medium outline-none" />
+                  </div>
                 </div>
 
                 <div class="flex items-start gap-3">
@@ -725,7 +830,35 @@
 
     function todayISO() {
       const d = new Date();
-      return d.toISOString().slice(0, 10);
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function autoSizeTitle() {
+      title.style.height = 'auto';
+      title.style.height = `${Math.max(title.scrollHeight, 48)}px`;
+    }
+
+    function prettyDate(iso) {
+      if (!iso) return 'Pick date';
+      const d = new Date(`${iso}T12:00:00`);
+      return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function prettyTime(hhmm) {
+      if (!hhmm) return 'Pick time';
+      const [h, m] = hhmm.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const hr = ((h + 11) % 12) + 1;
+      return `${hr}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function syncDateTimeLabels() {
+      document.getElementById('btn-start-date').textContent = prettyDate(document.getElementById('start-date').value);
+      document.getElementById('btn-end-date').textContent = prettyDate(document.getElementById('end-date').value);
+      document.getElementById('btn-start-time').textContent = prettyTime(document.getElementById('start-time').value);
+      document.getElementById('btn-end-time').textContent = prettyTime(document.getElementById('end-time').value);
     }
 
     // Defaults for easy testing
@@ -736,6 +869,156 @@
     document.getElementById('timezone').value = 'GMT-04:00 Detroit';
     document.getElementById('capacity').value = 'Unlimited spots';
     document.getElementById('cost').value = 'Free';
+    syncDateTimeLabels();
+    autoSizeTitle();
+
+    const openPopovers = new Set();
+
+    function closeAllPopovers() {
+      document.querySelectorAll('.picker-popover.open').forEach((el) => el.classList.remove('open'));
+      document.querySelectorAll('.dt-pill[aria-expanded="true"]').forEach((el) => el.setAttribute('aria-expanded', 'false'));
+      openPopovers.clear();
+    }
+
+    function togglePopover(btn, pop) {
+      const willOpen = !pop.classList.contains('open');
+      closeAllPopovers();
+      if (willOpen) {
+        pop.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        openPopovers.add(pop.id);
+      }
+    }
+
+    function buildCalendar(pop, hiddenInput, onPick) {
+      let cursor = hiddenInput.value ? new Date(`${hiddenInput.value}T12:00:00`) : new Date();
+      const selected = () => hiddenInput.value;
+
+      function render() {
+        const year = cursor.getFullYear();
+        const month = cursor.getMonth();
+        const first = new Date(year, month, 1);
+        const startPad = first.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthLabel = cursor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        const today = todayISO();
+
+        let cells = '';
+        for (let i = 0; i < startPad; i += 1) cells += '<button type="button" class="cal-cell" disabled></button>';
+        for (let day = 1; day <= daysInMonth; day += 1) {
+          const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const cls = ['cal-cell'];
+          if (iso === selected()) cls.push('is-selected');
+          if (iso === today) cls.push('is-today');
+          cells += `<button type="button" class="${cls.join(' ')}" data-iso="${iso}">${day}</button>`;
+        }
+
+        pop.innerHTML = `
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <button type="button" class="cal-prev rounded-full px-2 py-1 text-sm font-semibold text-[var(--mute)] hover:bg-black/5" aria-label="Previous month">‹</button>
+            <p class="text-sm font-semibold">${monthLabel}</p>
+            <button type="button" class="cal-next rounded-full px-2 py-1 text-sm font-semibold text-[var(--mute)] hover:bg-black/5" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-grid mb-1 text-[0.65rem] font-semibold uppercase tracking-wide text-[var(--mute)]">
+            <span class="grid place-items-center py-1">Su</span><span class="grid place-items-center py-1">Mo</span><span class="grid place-items-center py-1">Tu</span><span class="grid place-items-center py-1">We</span><span class="grid place-items-center py-1">Th</span><span class="grid place-items-center py-1">Fr</span><span class="grid place-items-center py-1">Sa</span>
+          </div>
+          <div class="cal-grid">${cells}</div>
+        `;
+
+        pop.querySelector('.cal-prev').onclick = () => {
+          cursor = new Date(year, month - 1, 1);
+          render();
+        };
+        pop.querySelector('.cal-next').onclick = () => {
+          cursor = new Date(year, month + 1, 1);
+          render();
+        };
+        pop.querySelectorAll('.cal-cell[data-iso]').forEach((btn) => {
+          btn.onclick = () => {
+            hiddenInput.value = btn.dataset.iso;
+            onPick();
+            closeAllPopovers();
+          };
+        });
+      }
+
+      render();
+      return render;
+    }
+
+    function buildTimeList(pop, hiddenInput, onPick) {
+      const times = [];
+      for (let h = 0; h < 24; h += 1) {
+        for (const m of [0, 30]) {
+          times.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+        }
+      }
+
+      function render() {
+        pop.innerHTML = `<div class="time-list">${times.map((t) => {
+          const selected = t === hiddenInput.value ? 'is-selected' : '';
+          return `<button type="button" class="time-option ${selected}" data-time="${t}" role="option" aria-selected="${selected ? 'true' : 'false'}">${prettyTime(t)}</button>`;
+        }).join('')}</div>`;
+
+        pop.querySelectorAll('.time-option').forEach((btn) => {
+          btn.onclick = () => {
+            hiddenInput.value = btn.dataset.time;
+            onPick();
+            closeAllPopovers();
+          };
+        });
+
+        const selectedBtn = pop.querySelector('.time-option.is-selected');
+        if (selectedBtn) selectedBtn.scrollIntoView({ block: 'center' });
+      }
+
+      render();
+      return render;
+    }
+
+    const startDateInput = document.getElementById('start-date');
+    const endDateInput = document.getElementById('end-date');
+    const startTimeInput = document.getElementById('start-time');
+    const endTimeInput = document.getElementById('end-time');
+    const popStartDate = document.getElementById('pop-start-date');
+    const popEndDate = document.getElementById('pop-end-date');
+    const popStartTime = document.getElementById('pop-start-time');
+    const popEndTime = document.getElementById('pop-end-time');
+
+    const refreshStartCal = buildCalendar(popStartDate, startDateInput, syncDateTimeLabels);
+    const refreshEndCal = buildCalendar(popEndDate, endDateInput, syncDateTimeLabels);
+    const refreshStartTime = buildTimeList(popStartTime, startTimeInput, syncDateTimeLabels);
+    const refreshEndTime = buildTimeList(popEndTime, endTimeInput, syncDateTimeLabels);
+
+    document.getElementById('btn-start-date').addEventListener('click', (e) => {
+      e.stopPropagation();
+      refreshStartCal();
+      togglePopover(e.currentTarget, popStartDate);
+    });
+    document.getElementById('btn-end-date').addEventListener('click', (e) => {
+      e.stopPropagation();
+      refreshEndCal();
+      togglePopover(e.currentTarget, popEndDate);
+    });
+    document.getElementById('btn-start-time').addEventListener('click', (e) => {
+      e.stopPropagation();
+      refreshStartTime();
+      togglePopover(e.currentTarget, popStartTime);
+    });
+    document.getElementById('btn-end-time').addEventListener('click', (e) => {
+      e.stopPropagation();
+      refreshEndTime();
+      togglePopover(e.currentTarget, popEndTime);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.picker-popover') && !e.target.closest('.dt-pill')) {
+        closeAllPopovers();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAllPopovers();
+    });
 
     function applyPalette(palette) {
       const root = document.documentElement.style;
@@ -808,7 +1091,6 @@
         endDate: document.getElementById('end-date').value,
         endTime: document.getElementById('end-time').value,
         timezone: document.getElementById('timezone').value.trim(),
-        pollGuests: document.getElementById('poll-guests').checked,
         host: document.getElementById('host').value.trim(),
         location: document.getElementById('location').value.trim(),
         capacity: document.getElementById('capacity').value.trim() || 'Unlimited spots',
@@ -837,7 +1119,6 @@
       document.getElementById('end-date').value = data.endDate || '';
       document.getElementById('end-time').value = data.endTime || '';
       document.getElementById('timezone').value = data.timezone || '';
-      document.getElementById('poll-guests').checked = !!data.pollGuests;
       document.getElementById('host').value = data.host || '';
       document.getElementById('location').value = data.location || '';
       document.getElementById('capacity').value = data.capacity || '';
@@ -858,6 +1139,8 @@
         document.documentElement.style.setProperty('--cover', data.cover);
       }
       coverTitle.textContent = title.value.trim() || 'Your event cover';
+      syncDateTimeLabels();
+      autoSizeTitle();
     }
 
     function renderEventPage(data) {
@@ -872,7 +1155,6 @@
       const end = formatDateLabel(data.endDate, data.endTime);
       let when = `${start} → ${end}`;
       if (data.timezone) when += ` · ${data.timezone}`;
-      if (data.pollGuests) when += ' · Guest poll enabled';
       document.getElementById('event-when').textContent = when;
 
       document.getElementById('event-where').textContent = data.location || 'Location TBD';
@@ -928,7 +1210,6 @@
         endDate: document.getElementById('end-date').value,
         endTime: document.getElementById('end-time').value,
         timezone: document.getElementById('timezone').value,
-        pollGuests: document.getElementById('poll-guests').checked,
         host: document.getElementById('host').value,
         location: document.getElementById('location').value,
         capacity: document.getElementById('capacity').value,
@@ -1005,6 +1286,7 @@
 
     title.addEventListener('input', () => {
       coverTitle.textContent = title.value.trim() || 'Your event cover';
+      autoSizeTitle();
     });
 
     saveDraft.addEventListener('click', () => {
